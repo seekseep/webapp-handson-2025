@@ -142,12 +142,13 @@ flowchart LR
 
 ### 利用者を確かめるミドルウェア
 
-リクエストごとに「誰からか」と「管理者か」を確かめる処理を、ミドルウェアとして `src/auth.js` に書きます。ミドルウェアは、ルートの処理の前に挟む関数です。`c` と `next` を受け取り、`await next()` を呼ぶと次の処理（ルート）に進みます。呼ばずにレスポンスを返すと、そこで止まります。
+リクエストごとに「誰からか」と「管理者か」を確かめる処理を、ミドルウェアとして `src/auth.js` に書きます。ミドルウェアは、ルートの処理の前に挟む関数です。`req`・`res`・`next` を受け取り、`next()` を呼ぶと次の処理（ルート）に進みます。呼ばずにレスポンスを返すと、そこで止まります。
 
 ::diff{file="api/src/auth.js"}
 
-- `currentUser` は、`X-User-Id` ヘッダーの ID で利用者を探します。見つからなければ `401` を返して止めます。見つかれば `c.set('user', user)` で覚えておき、後のルートで `c.get('user')` として使えるようにします
+- `currentUser` は、`X-User-Id` ヘッダーの ID で利用者を探します。見つからなければ `401` を返して止めます。見つかれば `req.user = user` で覚えておき、後のルートで `req.user` として使えるようにします。`req` は 1 つのリクエストの間、ミドルウェアとルートで同じものが渡されます
 - `requireAdmin` は、`currentUser` が覚えた利用者が管理者でなければ `403` を返して止めます
+- `currentUser` は `async` の関数です。Express 5 では、`async` のミドルウェアの中で起きたエラー（データベースを読めなかった、など）も、エラーのミドルウェアに届きます
 
 ```mermaid
 sequenceDiagram
@@ -168,9 +169,10 @@ sequenceDiagram
 
 ::diff{file="api/src/index.js"}
 
-- CORS の `allowHeaders` に `X-User-Id` を足します。自分で決めたヘッダーを付けると、ブラウザはプリフライトリクエストで「このヘッダーを送ってよいか」を問い合わせます
+- CORS の `allowedHeaders` に `X-User-Id` を足します。自分で決めたヘッダーを付けると、ブラウザはプリフライトリクエストで「このヘッダーを送ってよいか」を問い合わせます。`cors` は `allowedHeaders` を指定しないと問い合わせてきたヘッダーをそのまま許可しますが、ここでは許可するヘッダーをはっきり書いておきます
+- プリフライトリクエスト（`OPTIONS`）には、いちばん前の `cors` のミドルウェアが答えます。ブラウザはプリフライトに `X-User-Id` を付けないので、`currentUser` より前で答えることが大切です
 - 利用者の一覧（`/users`）は、利用者を選ぶ前に使うので `currentUser` を付けません
-- `app.use('/customers/*', currentUser)` で、`/customers` と、その下のすべてのパスに `currentUser` を付けます。ルートをつなぐ `app.route()` より前に書きます
+- `app.use('/customers', currentUser, customers)` のように、ルーターの前にミドルウェアを並べると、`/customers` と、その下のすべてのパスで `currentUser` を通ってからルーターに進みます
 
 利用者の一覧のルートです。
 
@@ -182,7 +184,7 @@ sequenceDiagram
 
 ::diff{file="api/src/routes/customers.js"}
 
-- ノートを作るときの `userId` は、リクエストの本文ではなく `c.get('user')`（`currentUser` が確かめた利用者）から決めます。本文で受け取ると、ほかの人になりすましてノートを書けてしまいます
+- ノートを作るときの `userId` は、リクエストの本文ではなく `req.user`（`currentUser` が確かめた利用者）から決めます。本文で受け取ると、ほかの人になりすましてノートを書けてしまいます
 - ノートの一覧では、書いた人の名前を表示するために `user` も一緒に取り出します。`attributes` で、返す列を `id` と `name` にしぼっています
 
 ::diff{file="api/src/routes/teams.js"}

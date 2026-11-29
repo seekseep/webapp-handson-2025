@@ -107,9 +107,11 @@ Sequelize は SQLite の外部キーを有効にして（`PRAGMA foreign_keys = 
 - 一覧は `where: { customerId: customer.id }` でその顧客のノートだけを取り出し、新しい順（`createdAt` の降順）に並べます
 - 書いた日時は Web API で決めます。クライアントから送られてきた値は使いません
 
-ノートの削除は `routes/notes.js` に書きます。
+ノートの削除は `routes/notes.js` に書きます。ノートは顧客の下ではなく `/notes/:id` で指すので、別のルーターにします。
 
 ::diff{file="api/src/routes/notes.js"}
+
+`index.js` で、ノートのルーターを `/notes` につなげます。
 
 ::diff{file="api/src/index.js"}
 

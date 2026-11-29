@@ -1,24 +1,24 @@
-import { Hono } from 'hono'
+import express from 'express'
 import { isAdmin } from '../auth.js'
 import { Note } from '../models/index.js'
 
-const notes = new Hono()
+const router = express.Router()
 
-notes.delete('/:id', async (c) => {
-  const note = await Note.findByPk(c.req.param('id'))
+router.delete('/:id', async (req, res) => {
+  const note = await Note.findByPk(req.params.id)
 
   if (!note) {
-    return c.json({ message: 'ノートが見つかりません' }, 404)
+    return res.status(404).json({ message: 'ノートが見つかりません' })
   }
 
   // ノートは、書いた本人か管理者だけが削除できる
-  const user = c.get('user')
+  const user = req.user
   if (note.userId !== user.id && !isAdmin(user)) {
-    return c.json({ message: 'このノートを削除できるのは、書いた本人か管理者だけです' }, 403)
+    return res.status(403).json({ message: 'このノートを削除できるのは、書いた本人か管理者だけです' })
   }
 
   await note.destroy()
-  return c.body(null, 204)
+  res.status(204).end()
 })
 
-export default notes
+export default router

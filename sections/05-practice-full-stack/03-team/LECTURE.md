@@ -134,6 +134,8 @@ graph LR
 - 組織の詳細では `include: 'customers'` で、所属する顧客の一覧も一緒に返します
 - 削除するときは、所属している顧客の `team_id` をデータベースが `NULL` にします（`ON DELETE SET NULL`）
 
+`index.js` で、組織のルーターを `/teams` につなげます。
+
 ::diff{file="api/src/index.js"}
 
 ### 動作確認
@@ -195,7 +197,7 @@ graph LR
 ## 追加課題
 
 - 組織詳細の画面に「この組織に顧客を追加」のリンクを置き、顧客作成の画面で最初からその組織を選んだ状態にしてみましょう（ヒント: `/customers/new?teamId=1` のようなクエリ文字列と、React Router の `useSearchParams`）
-- 顧客一覧で組織をしぼり込めるようにしてみましょう。Web API は `GET /customers?teamId=1` のようにクエリ文字列で受け取り、`c.req.query('teamId')` で読めます
+- 顧客一覧で組織をしぼり込めるようにしてみましょう。Web API は `GET /customers?teamId=1` のようにクエリ文字列で受け取り、`req.query.teamId` で読めます
 
 ## この節を終えたときのディレクトリ
 

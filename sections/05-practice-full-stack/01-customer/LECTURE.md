@@ -9,7 +9,7 @@ title: 顧客の管理
 
 [顧客管理アプリ（フロントエンド版）](../../04-practice-only-frontend/01-introduction/LECTURE.md) では、データをブラウザの localStorage に保存していました。そのため、データはそのブラウザの中にしかなく、ほかの人と共有できませんでした。
 
-この章では、同じ顧客管理アプリを、[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) と同じ形（React のクライアント ＋ Hono の Web API ＋ SQLite のデータベース）で作り直します。データがサーバーのデータベースに入るので、同じ Web API を使う人どうしでデータを共有できます。
+この章では、同じ顧客管理アプリを、[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) と同じ形（React のクライアント ＋ Express の Web API ＋ SQLite のデータベース）で作り直します。データがサーバーのデータベースに入るので、同じ Web API を使う人どうしでデータを共有できます。
 
 ```mermaid
 ---
@@ -112,7 +112,7 @@ my-crm
 > npm pkg set "scripts.start=node src/index.js"
 > npm pkg set "scripts.db:init=node db/init.js"
 > npm pkg delete scripts.test
-> npm install hono @hono/node-server sequelize sqlite3
+> npm install express cors sequelize sqlite3
 ```
 
 ::diff{file="api/package.json" by="command"}
@@ -161,11 +161,11 @@ database.sqlite を初期化しました
 
 この章では、組織やノートの Web API も足していきます。すべてを `index.js` に書くと長くなるので、顧客に関するルートは `src/routes/customers.js` に分けます。
 
-Hono では、`new Hono()` で作ったアプリにルートを書き、`app.route('/customers', customers)` で親のアプリにつなげられます（[Hono のドキュメント](https://hono.dev/docs/api/routing)）。`customers.js` の中では、`/customers` を省いたパスで書きます。
+03 章のタスクと同じく、`express.Router()` で作ったルーターに顧客のルートを書き、`app.use('/customers', customers)` でアプリにつなげます（[Express のドキュメント](https://expressjs.com/en/guide/routing.html#express-router)）。`customers.js` の中では、`/customers` を省いたパスで書きます。
 
 ```mermaid
 flowchart LR
-  Index["index.js<br>app"] -->|"app.route('/customers', ...)"| Customers["routes/customers.js<br>customers"]
+  Index["index.js<br>app"] -->|"app.use('/customers', ...)"| Customers["routes/customers.js<br>router"]
   Customers --> R1["get('/') → GET /customers"]
   Customers --> R2["get('/:id') → GET /customers/:id"]
   Customers --> R3["post('/') → POST /customers"]
@@ -176,10 +176,14 @@ flowchart LR
 ::diff{file="api/src/routes/customers.js"}
 
 - `readCustomer()` は、リクエストの本文から保存してよい値だけを取り出します。`id` など、利用者に決めさせたくない値が送られてきても、データベースには入りません
+- 本文が JSON でないときは `req.body` が `undefined` になるので、`readCustomer(body = {})` で空のオブジェクトとして扱います
 - 名前が空なら `400` を返します
 - それ以外は [データの作成と更新と削除](../../03-cooperation/04-create-update-delete/LECTURE.md) のタスクと同じ形です
 
 ::diff{file="api/src/index.js"}
+
+- CORS（`http://localhost:5173` だけを許可）、本文の JSON を読む `express.json()`、見つからないときの `404`、エラーのミドルウェアは、[データの作成と更新と削除](../../03-cooperation/04-create-update-delete/LECTURE.md) の `index.js` と同じです
+- ルートは `routes/` のルーターに分けたので、`index.js` にはアプリ全体の設定と、ルーターをつなげる `app.use()` だけが残ります
 
 ### 動作確認
 
@@ -238,7 +242,7 @@ flowchart LR
 ## まとめ
 
 - 04 章の `storage.js` を、Web API を呼び出す `api.js` に置き換えた
-- 顧客のルートを `routes/customers.js` に分け、`app.route()` でつないだ
+- 顧客のルートを `routes/customers.js` のルーターに分け、`app.use()` でつないだ
 - 入力の確認と ID の採番は、Web API とデータベースが受け持つ
 
 ## この節を終えたときのディレクトリ
