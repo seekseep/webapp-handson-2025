@@ -1,10 +1,9 @@
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
-import { cors } from 'hono/cors'
+import cors from 'cors'
+import express from 'express'
 
-const app = new Hono()
+const app = express()
 
-app.use('/*', cors({
+app.use(cors({
   origin: 'http://localhost:5173',
 }))
 
@@ -14,17 +13,17 @@ const tasks = [
   { id: 3, title: 'レポートを書く', done: false },
 ]
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
+app.get('/', (req, res) => {
+  res.send('Hello Express!')
 })
 
-app.get('/tasks', (c) => {
-  return c.json(tasks)
+app.get('/tasks', (req, res) => {
+  res.json(tasks)
 })
 
-serve({
-  fetch: app.fetch,
-  port: 3000,
-}, (info) => {
-  console.log(`Server is running on http://localhost:${info.port}`)
+app.listen(3000, (error) => {
+  if (error) {
+    throw error
+  }
+  console.log('Server is running on http://localhost:3000')
 })

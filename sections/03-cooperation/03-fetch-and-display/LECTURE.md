@@ -103,11 +103,22 @@ database.sqlite を初期化しました
 
 `api/src/index.js` の配列をやめて、モデルからデータを取り出します。1 件を取得する `GET /tasks/:id` も足します。
 
-::diff{file="api/src/index.js"}
+タスクのルートは、`express.Router()` で作るルーターにまとめて、`api/src/routes/tasks.js` に置きます。[データベースとWebAPIの連携](../../02-express-basic/05-web-api-with-database/LECTURE.md) の会社のルートと同じ形です。
 
+::diff{file="api/src/routes/tasks.js"}
+
+- ルーターの中では、`/tasks` を省いたパスで書きます。`router.get('/', ...)` が `GET /tasks`、`router.get('/:id', ...)` が `GET /tasks/:id` になります
 - `Task.findAll()` は `SELECT * FROM task`、`Task.findByPk(id)` は `SELECT * FROM task WHERE id = ?` に当たります
 - データベースの読み書きは時間がかかるので、`async` の関数にして `await` で待ちます
 - 見つからなかったときは、`404` のステータスコードとメッセージを JSON で返します。クライアントはこのメッセージを画面に出します
+
+`api/src/index.js` では、ルーターを `/tasks` につなげ、見つからないときとエラーのときの処理を足します。
+
+::diff{file="api/src/index.js"}
+
+- `app.use('/tasks', tasks)` で、`/tasks` から始まるリクエストをルーターに渡します
+- ルーターの後ろの `app.use((req, res) => ...)` は、どのルートにも当てはまらなかったリクエストに `404` を返します
+- 引数が 4 つ（`err, req, res, next`）の関数は、エラーを処理するミドルウェアです。Express 5 では、`async` の関数の中で起きたエラー（データベースを読めなかった、など）が自動でここに届きます。エラーの中身はターミナルに出し、クライアントには `500` とメッセージを JSON で返します
 
 ### 動作確認
 
@@ -247,7 +258,7 @@ npm の新しいバージョンでは、パッケージがインストールの�
 
 ### `SQLITE_ERROR: no such table: task` と出ます
 
-データベースを初期化していません。`api` のフォルダで `npm run db:init` を実行してください。`database.sqlite` は、`npm run dev` を実行したフォルダ（`api`）からの相対パスで開いています。別のフォルダで起動すると、空のデータベースが新しく作られてしまいます。
+Web API は `500` と `{"message":"サーバーでエラーが発生しました"}` を返し、ターミナルにこのエラーが出ます。データベースを初期化していません。`api` のフォルダで `npm run db:init` を実行してください。`database.sqlite` は、`npm run dev` を実行したフォルダ（`api`）からの相対パスで開いています。別のフォルダで起動すると、空のデータベースが新しく作られてしまいます。
 
 ### 一覧の Web API が `description` も返しています。一覧で使わない値は返さないほうがよいのでは？
 

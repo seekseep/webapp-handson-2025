@@ -1,6 +1,6 @@
 # データの取得と表示
 
-「データの取得と表示」の節を終えたときのプロジェクトです（Web API: Hono ＋ Node.js ＋ SQLite（Sequelize）、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
+「データの取得と表示」の節を終えたときのプロジェクトです（Web API: Express ＋ Node.js ＋ SQLite（Sequelize）、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
 
 ## 起動方法
 
@@ -27,7 +27,7 @@ npm run dev
 
 ```
 .
-├── api       … Web API（Hono）
+├── api       … Web API（Express）。ルートは src/routes/、モデルは src/models/
 └── client    … クライアント（React）
 ```
 

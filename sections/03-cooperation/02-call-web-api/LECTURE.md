@@ -15,7 +15,7 @@ title: クライアントからのWebAPIの呼び出し
 flowchart LR
   subgraph todo-app
     Client["client<br>React<br>:5173"]
-    API["api<br>Hono<br>:3000"]
+    API["api<br>Express<br>:3000"]
   end
   Client -->|"fetch('http://localhost:3000/tasks')"| API
   API -->|"JSON"| Client
@@ -40,7 +40,7 @@ todo-app
 
 ## Web API を作る
 
-まずは Web API のプロジェクトを作ります。[Hono のプロジェクトのセットアップ](../../02-express-basic/01-setup-project/LECTURE.md) では `npm create hono` を使いましたが、ここでは中身が分かるように、空のプロジェクトに Hono を入れていきます。
+まずは Web API のプロジェクトを作ります。[Express のプロジェクトのセットアップ](../../02-express-basic/01-setup-project/LECTURE.md) と同じように、空のプロジェクトに Express を入れていきます。
 
 ### プロジェクトを作る
 
@@ -52,7 +52,7 @@ todo-app
 > npm pkg set "scripts.dev=node --watch src/index.js"
 > npm pkg set "scripts.start=node src/index.js"
 > npm pkg delete scripts.test
-> npm install hono @hono/node-server
+> npm install express cors
 ```
 
 | コマンド | 内容 |
@@ -62,23 +62,18 @@ todo-app
 | `npm pkg set scripts.dev=...` | `npm run dev` で、ファイルを変えるたびに自動で再起動する `node --watch` を動かす |
 | `npm pkg set scripts.start=...` | `npm run start` で、そのまま起動する |
 | `npm pkg delete scripts.test` | 使わない `test` のスクリプトを消す |
-| `npm install hono @hono/node-server` | Hono と、Hono を Node.js で動かすためのパッケージを入れる |
+| `npm install express cors` | Express と、CORS を許可するためのミドルウェア（このあと使う）を入れる |
 
 ::diff{file="api/package.json" by="command"}
-
-:::notice
-02 章の Hono の節は TypeScript（`index.ts`）でしたが、この章からは JavaScript（`index.js`）で書きます。書き方は型の注釈が無いだけで、ほとんど同じです。
-:::
 
 ### タスクの一覧を返す
 
 `api/src/index.js` を作り、次のように書きます。まだデータベースは使わず、プログラムの中に書いた配列を返します。
 
 ```js
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+import express from 'express'
 
-const app = new Hono()
+const app = express()
 
 const tasks = [
   { id: 1, title: '牛乳を買う', done: false },
@@ -86,24 +81,24 @@ const tasks = [
   { id: 3, title: 'レポートを書く', done: false },
 ]
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
+app.get('/', (req, res) => {
+  res.send('Hello Express!')
 })
 
-app.get('/tasks', (c) => {
-  return c.json(tasks)
+app.get('/tasks', (req, res) => {
+  res.json(tasks)
 })
 
-serve({
-  fetch: app.fetch,
-  port: 3000,
-}, (info) => {
-  console.log(`Server is running on http://localhost:${info.port}`)
+app.listen(3000, (error) => {
+  if (error) {
+    throw error
+  }
+  console.log('Server is running on http://localhost:3000')
 })
 ```
 
 - `app.get('/tasks', ...)` で、`GET /tasks` のリクエストが来たときの処理を書きます
-- `c.json(tasks)` で、配列を JSON にして返します
+- `res.json(tasks)` で、配列を JSON にして返します
 
 ### 動作確認
 
@@ -259,24 +254,23 @@ sequenceDiagram
 
 CORS は **ブラウザが守る決まり** です。`curl` やブラウザのアドレスバーから直接開いたときにエラーにならないのはこのためです。
 
-### Hono で CORS を許可する
+### Express で CORS を許可する
 
-Hono には CORS のヘッダーを付けるミドルウェア（すべてのリクエストの前後に挟む処理）が用意されています。`api/src/index.js` を次のように変更します。
+Express では、CORS のヘッダーを付けるミドルウェア（ルートの処理の前に挟む処理）を、[`cors`](https://expressjs.com/en/resources/middleware/cors.html) パッケージで付けます。最初に `npm install express cors` で入れておいたものです。`api/src/index.js` を次のように変更します。
 
 ```js
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
-import { cors } from 'hono/cors'
+import cors from 'cors'
+import express from 'express'
 
-const app = new Hono()
+const app = express()
 
-app.use('/*', cors({
+app.use(cors({
   origin: 'http://localhost:5173',
 }))
 ```
 
-- `import { cors } from 'hono/cors'` で、CORS のミドルウェアを読み込みます
-- `app.use('/*', ...)` で、すべてのパスにミドルウェアを使います。ルート（`app.get` など）より **前** に書きます
+- `import cors from 'cors'` で、CORS のミドルウェアを読み込みます
+- `app.use(...)` で、すべてのリクエストにミドルウェアを使います。Express はミドルウェアとルートを書いた順に通すので、ルート（`app.get` など）より **前** に書きます
 - `origin` に、許可するオリジン（クライアントの開発サーバー）を書きます。`origin` を省略すると `*`（すべてのオリジンを許可）になりますが、許可する相手はしぼっておくのが基本です
 
 `npm run dev` で起動していれば、保存すると自動で再起動します。
@@ -365,7 +359,7 @@ export default App
 
 次の点を確かめてください。
 
-- `app.use('/*', cors(...))` を `app.get(...)` より前に書いているか
+- `app.use(cors(...))` を `app.get(...)` より前に書いているか
 - `origin` の値が、ブラウザのアドレスバーのオリジンと完全に同じか（`http://localhost:5173` と `http://127.0.0.1:5173` は別のオリジンです。末尾に `/` を付けても一致しません）
 - Web API を保存したあとに再起動できているか（ターミナルにエラーが出ていないか）
 

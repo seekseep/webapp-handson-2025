@@ -27,9 +27,16 @@ title: データの作成と更新と削除
 
 ## Web API に作成・更新・削除を足す
 
-`api/src/index.js` に 3 つのルートを足します。
+作成と更新では、リクエストの本文で JSON を受け取ります。Express は、そのままでは本文を読みません。`api/src/index.js` に `express.json()` を足して、本文の JSON を `req.body` に入れるようにします。
 
 ::diff{file="api/src/index.js"}
+
+- `express.json()` は、`Content-Type: application/json` のリクエストの本文を読みます。ルーターをつなげるより **前** に書きます
+- 本文が JSON として読めなかったとき（書き方の誤りなど）は、`express.json()` が `err.status` が `400` のエラーにします。エラーのミドルウェアで、`400` 番台のエラーはそのステータスコードとメッセージを返すようにします
+
+`api/src/routes/tasks.js` に 3 つのルートを足します。
+
+::diff{file="api/src/routes/tasks.js"}
 
 ### 作成（`POST /tasks`）
 
@@ -46,7 +53,7 @@ sequenceDiagram
   API-->>Client: 201 Created<br>{"id":4,"title":"本を返す",...}
 ```
 
-- `await c.req.json()` で、リクエストの本文の JSON を JavaScript の値に戻します
+- `req.body` に、`express.json()` が JavaScript の値に戻した本文が入っています。本文が JSON でないとき（`Content-Type` が違う、本文が無い）は `undefined` になるので、`req.body ?? {}` で空のオブジェクトとして扱います
 - `String(body.title ?? '').trim()` で、`title` が無いときも空文字として扱い、前後の空白を取り除きます
 - タイトルが空なら、データベースに入れる前に `400` とメッセージを返します。**入力の確認は Web API で必ず行います**。クライアントの画面を通さずに、直接 Web API にリクエストを送ることもできるからです
 - `Task.create()` で行を作ります。ID はデータベースが決めるので、作成したタスク（ID 入り）をそのまま返します。作成したときのステータスコードは `201` です
@@ -61,7 +68,7 @@ sequenceDiagram
 
 - 対象が無ければ `404` を返します
 - `task.destroy()` で削除します
-- 返す内容が無いので、`c.body(null, 204)` で本文の無い `204 No Content` を返します
+- 返す内容が無いので、`res.status(204).end()` で本文の無い `204 No Content` を返します
 
 ### 動作確認
 
@@ -106,14 +113,14 @@ sequenceDiagram
   participant API as Web API<br>（http://localhost:3000）
 
   Browser->>API: OPTIONS /tasks/4<br>Access-Control-Request-Method: PUT<br>Access-Control-Request-Headers: content-type
-  API-->>Browser: 204 No Content<br>Access-Control-Allow-Methods: GET,HEAD,PUT,POST,DELETE,...<br>Access-Control-Allow-Headers: content-type
+  API-->>Browser: 204 No Content<br>Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE<br>Access-Control-Allow-Headers: content-type
   Browser->>API: PUT /tasks/4（本当のリクエスト）
   API-->>Browser: 200 OK
 ```
 
 JSON を送るリクエスト（`Content-Type: application/json`）や、`PUT`・`DELETE` のリクエストは、データを書き換える可能性があります。そこでブラウザは、本当のリクエストを送る前に「このメソッドとヘッダーで送ってよいか」を `OPTIONS` で問い合わせます。これを **プリフライトリクエスト** と呼びます。
 
-Hono の `cors()` ミドルウェアは、この問い合わせにも自動で答えてくれます。許可するメソッドを変えたいときは `allowMethods`、ヘッダーを変えたいときは `allowHeaders` を指定します（[Hono のドキュメント](https://hono.dev/docs/middleware/builtin/cors)）。
+`app.use(cors(...))` で付けた `cors` のミドルウェアは、この問い合わせ（`OPTIONS`）にも自動で答え、ルートまで進ませずに `204` を返します。許可するメソッドを変えたいときは `methods`、ヘッダーを変えたいときは `allowedHeaders` を指定します。`allowedHeaders` を指定しないときは、ブラウザが問い合わせてきたヘッダー（`Access-Control-Request-Headers`）をそのまま許可します（[cors のドキュメント](https://expressjs.com/en/resources/middleware/cors.html)）。
 
 ## クライアントから作成・更新・削除する
 
@@ -203,7 +210,7 @@ flowchart LR
   subgraph client["client（React）"]
     Screen["画面<br>state は写し"] --> ApiJs["api.js<br>fetch"]
   end
-  subgraph api["api（Hono）"]
+  subgraph api["api（Express）"]
     Routes["ルート<br>入力の確認"] --> Model["Task モデル<br>Sequelize"]
   end
   DB[("database.sqlite<br>本物のデータ")]
