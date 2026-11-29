@@ -1,4 +1,9 @@
-# 機能追加
+---
+docs: true
+title: 機能追加（組織）
+---
+
+# 機能追加（組織）
 
 友人にプロトタイプを見せたところ次のような意見をもらいました。
 
@@ -6,7 +11,13 @@
 
 この要望に対応するために、組織を追加する機能を追加してましょう。
 
-# データを考える
+前の節を終えていない人は、ここから始められます。
+
+:::download
+[この節を始めるときのファイル](./start.zip)
+:::
+
+## データを考える
 
 ```mermaid
 erDiagram
@@ -28,7 +39,7 @@ erDiagram
 
 ```
 
-# 機能を考える
+## 機能を考える
 
 | 機能名 | 説明 |
 | --- | --- |
@@ -44,7 +55,7 @@ erDiagram
 | 🆕 組織削除 | 組織を削除する |
 
 
-# 画面を考える
+## 画面を考える
 
 先程の画面から最初の画面を変える必要があります。
 
@@ -57,7 +68,7 @@ graph LR
   D --> F[顧客作成]
 ```
 
-# 画面を作る
+## 画面を作る
 
 次のように画面を作成してください。
 
@@ -70,7 +81,7 @@ graph LR
 | 顧客詳細 | 顧客の詳細を表示し、編集と削除を行う | `CustomerSingle` |
 | 顧客作成 | 指定された組織に顧客を作成する | `CustomerCreate` |
 
-次のファイルを作成してください。
+次のファイルを作成してください。中身はタイトルだけで、このあとの手順で作り込みます。
 
 ```
 ./src/routes
@@ -85,7 +96,7 @@ graph LR
 
 それぞれの中身は次のとおりです。
 
-## TeamCollection.jsx
+### TeamCollection.jsx
 
 ```jsx
 function TeamCollection () {
@@ -100,7 +111,7 @@ export default TeamCollection;
 
 ```
 
-## TeamSingle.jsx
+### TeamSingle.jsx
 
 ```jsx
 function TeamSingle () {
@@ -115,7 +126,7 @@ export default TeamSingle;
 
 ```
 
-## TeamCreate.jsx
+### TeamCreate.jsx
 
 ```jsx
 function TeamCreate () {
@@ -130,7 +141,7 @@ export default TeamCreate;
 
 ```
 
-# パスの設定
+## パスの設定
 
 次のようにパスを設定してください。
 
@@ -143,37 +154,9 @@ export default TeamCreate;
 | `/:teamId/customers/new` | `CustomerCreate` | 顧客作成 |
 | `/:teamId/customers/:customerId` | `CustomerSingle` | 顧客詳細 |
 
-## `App.jsx`
+::diff{file="src/App.jsx"}
 
-```jsx
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import CustomerCollection from './routes/CustomerCollection'
-import CustomerCreate from './routes/CustomerCreate'
-import CustomerSingle from './routes/CustomerSingle'
-import TeamCollection from './routes/TeamCollection'
-import TeamCreate from './routes/TeamCreate'
-import TeamSingle from './routes/TeamSingle'
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<TeamCollection />} />
-        <Route path="/new" element={<TeamCreate />} />
-        <Route path="/:teamId" element={<TeamSingle />} />
-        <Route path="/:teamId/customers" element={<CustomerCollection />} />
-        <Route path="/:teamId/customers/new" element={<CustomerCreate />} />
-        <Route path="/:teamId/customers/:customerId" element={<CustomerSingle />} />
-      </Routes>
-    </BrowserRouter>
-  )
-}
-
-export default App
-
-```
-
-## 動作確認
+### 動作確認
 
 それぞれの画面がどのように動作しているのかを確認します。
 
@@ -186,7 +169,7 @@ export default App
 
 顧客の詳細ではエラーが出ていると思います。
 
-# localStorage の準備
+## localStorage の準備
 
 `src/storage.js` を修正する
 
@@ -217,12 +200,12 @@ export function load() {
 }
 ```
 
-# 組織の作成
+## 組織の作成
 
 - `src/storage.js` に `createTeam` を追加する
 - `src/routes/TeamCreate.jsx` に `createTeam` を使って組織を作成する処理を追加する
 
-## `src/storage.js`
+### `src/storage.js`
 
 `createTeamId()` は組織IDを生成する
 
@@ -241,65 +224,13 @@ export async function createTeam (team) {
 }
 ```
 
-## `src/routes/TeamCreate.jsx`
+### `src/routes/TeamCreate.jsx`
 
-```jsx
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { createTeam } from "../storage";
+::diff{file="src/routes/TeamCreate.jsx"}
 
-function TeamCreate () {
-  const [values, setValues] = useState({
-    name: ''
-  })
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(false)
+## 組織の一覧
 
-  const handleChange = async (event) => {
-    event.preventDefault()
-    setLoading(true)
-    try {
-      await createTeam(values)
-      setValues({
-        name: ''
-      })
-      setLoading(false)
-    } catch (error) {
-      setError(error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return (
-    <div>
-      <h1>組織の作成</h1>
-      {loading && <p>ロード中...</p>}
-      {error && <p>エラー: {error.message}</p>}
-      <form onSubmit={handleChange}>
-        <div>
-          <label>名前</label>
-          <input
-            type="text"
-            name="name"
-            value={values.name}
-            onChange={e => setValues({ ...values, name: e.target.value })} />
-        </div>
-        <button type="submit">作成</button>
-      </form>
-      <hr />
-      <Link to="/">組織一覧に戻る</Link>
-    </div>
-  )
-}
-
-export default TeamCreate;
-
-```
-
-# 組織の一覧
-
-## `src/storage.js`
+### `src/storage.js`
 
 - 組織一覧の取得
 
@@ -309,63 +240,17 @@ export async function getTeams () {
 }
 ```
 
-## `src/routes/TeamCollection.jsx`
+### `src/routes/TeamCollection.jsx`
 
 - 組織の一覧の表示
 - 各組織詳細画面へのリンクの表示
 - 組織作成画面へのリンクの表示
 
-```jsx
-import { useEffect, useState } from "react";
-import { getTeams } from "../storage";
+::diff{file="src/routes/TeamCollection.jsx"}
 
-function TeamCollection () {
-  const [teams, setTeams] = useState([])
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(false)
+## 組織の詳細
 
-  const load = async () => {
-    setLoading(false)
-    try {
-      const teams = await getTeams()
-      setTeams(teams)
-    } catch (error) {
-      setError(error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-  }, [])
-
-  return (
-    <div>
-      <h1>組織の一覧</h1>
-      <p>
-        <Link to="/new">新規作成</Link>
-      </p>
-      {loading && <p>ロード中...</p>}
-      {error && <p>エラー: {error.message}</p>}
-      <ul>
-        {teams.map(team => (
-          <li key={team.id}>
-            <Link to={`/${team.id}`}>{team.name}</Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-export default TeamCollection;
-
-```
-
-# 組織の詳細
-
-## `src/storage.js`
+### `src/storage.js`
 
 - 組織の取得
 - 組織の更新
@@ -391,105 +276,27 @@ export async function deleteTeam (id) {
 
 ```
 
-## `src/routes/TeamSingle.jsx`
+### `src/routes/TeamSingle.jsx`
 
 - 組織を取得して表示する
 - 組織を変更する
 - 組織を削除する
 - 顧客一覧へのリンクを表示する
 
-```jsx
-import { useState, useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteTeam, getTeam, updateTeam } from "../storage";
+::diff{file="src/routes/TeamSingle.jsx"}
 
-function TeamSingle () {
-  const param = useParams();
-  const navigate = useNavigate();
-
-  const [team, setTeam] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setLoading(true);
-    try {
-      await updateTeam(team);
-      alert("保存しました");
-    } catch (error) {
-      setError(error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const handleDelete = () => {
-    alert("削除しました");
-    deleteTeam(param.id);
-    navigate("/");
-  }
-
-  const load = async (teamId) => {
-    setLoading(true);
-    try {
-      const team = await getTeam(teamId);
-      setTeam(team);
-    } catch (error) {
-      setError(error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    load(param.teamId);
-  }, [param.teamId])
-
-  return (
-    <div>
-      <h1>組織詳細</h1>
-      <p>
-        <Link to="./customers">顧客一覧</Link>
-      </p>
-      {loading && <p>読み込み中...</p>}
-      {error && <p>エラー: {error.message}</p>}
-      {team && (
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label>
-              名前:
-              <input
-                type="text" name="name" value={team.name}
-                onChange={event => setTeam({ ...team, name: event.target.value })} />
-            </label>
-          </div>
-          <button type="submit">保存</button>
-          <button type="button" onClick={handleDelete}>削除</button>
-        </form>
-      )}
-      <hr />
-      <Link to="/">顧客一覧に戻る</Link>
-    </div>
-  );
-}
-
-export default TeamSingle;
-
-```
-
-# 顧客一覧の修正
+## 顧客一覧の修正
 
 現在の顧客一覧の表示ではすべての顧客を表示している状態です。
 
 組織ごとの顧客一覧を取得するようにしましょう。
 
-## `src/storage.js`
+### `src/storage.js`
 
 組織ごとの顧客一覧の取得
 
 ```js
-export const getCustomersByTeamId (teamId) {
+export async function getCustomersByTeamId (teamId) {
   const allCustomers = Object.values(customers)
   const teamCustomers = allCustomers.filter(customer => customer.teamId === teamId)
   return teamCustomers
@@ -497,11 +304,11 @@ export const getCustomersByTeamId (teamId) {
 
 ```
 
-- `const customers = Object.values(customers)` では `customers` オブジェクトの値を配列に変換しています。
-- `const teamCustomers = customers.filter(customer => customer.teamId === teamId)` では `teamId` が一致する顧客をフィルタリングしています。
+- `const allCustomers = Object.values(customers)` では `customers` オブジェクトの値を配列に変換しています。
+- `const teamCustomers = allCustomers.filter(customer => customer.teamId === teamId)` では `teamId` が一致する顧客をフィルタリングしています。
 - `return teamCustomers` でフィルタリングした顧客の配列を返しています。
 
-## `src/routes/CustomerCollection.jsx`
+### `src/routes/CustomerCollection.jsx`
 
 顧客一覧の修正として次の変更をします。
 
@@ -510,143 +317,30 @@ export const getCustomersByTeamId (teamId) {
 - 顧客作成画面のパスの変更
 - 顧客詳細画面のパスの変更
 
-### 顧客一覧の取得
+::diff{file="src/routes/CustomerCollection.jsx"}
 
-```js
-import { getCustomersByTeamId } from '../storage';
-import { Link, useParams } from 'react-router-dom'
-```
-
-```js
-const params = useParams()
-
-async function load (teamId) {
-  setLoading(true);
-  try {
-    const customers = await getCustomersByTeamId(teamId);
-    setCustomers(customers);
-  } catch (error) {
-    setError(error);
-  } finally {
-    setLoading(false);
-  }
-}
-
-useEffect(() => {
-  load(params.teamId)
-}, [params.teamId])
-
-```
-
-### 顧客作成画面へのリンク
-
-顧客作成画面へのリンクを追加します。
-
-```jsx
-<p>
-  <Link to={`/${params.teamId}/new`}>新規作成</Link>
-</p>
-```
-
-### 顧客詳細画面へのリンク
-
-パスの指定に注意して顧客詳細画面へのリンクを設定してください。
-
-```jsx
-<ul>
-  {customers.map((customer) => (
-    <li key={customer.id}>
-      <Link to={`/${params.teamId}/customers/${customer.id}`}>{customer.name}</Link>
-    </li>
-  ))}
-</ul>
-```
-
-# 顧客の作成
+## 顧客の作成
 
 顧客の作成時に組織を指定する必要があります。
 
-- パスパラメータから組織IDの取得
-- 顧客作成時に組織IDを指定する
+### `src/routes/CustomerCreate.jsx`
 
-## `src/routes/CustomerCreate.jsx`
-
-### 組織IDの指定
-
-```js
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-
-```
-
-```js
-const params = useParams()
-const [loading, setLoading] = useState(false)
-const [error, setError] = useState(null)
-const [values, setValues] = useState({
-  name: '',
-  email: '',
-  tel: '',
-  address: '',
-  teamId: params.teamId
-})
-
-const handleSubmit = async (event) => {
-  event.preventDefault()
-  try {
-    await createCustomer(values)
-    alert('作成しました')
-    setValues({
-      name: '',
-      email: '',
-      tel: '',
-      address: '',
-      teamId: params.teamId,
-    })
-  } catch (error) {
-    setError(error)
-  } finally {
-    setLoading(false)
-  }
-}
-
-```
+::diff{file="src/routes/CustomerCreate.jsx"}
 
 `teamId: params.teamId` で組織IDを指定しています。
 `createCustomer` の引数に `teamId` を指定することで、顧客を作成する際に組織IDを指定しています。
 
-### リンクの修正
-
-```jsx
-<Link to={`/${params.teamId}/customers`}>顧客一覧に戻る</Link>
-```
-
-# 顧客詳細画面の修正
+## 顧客詳細画面の修正
 
 - パスパラメータの変更への対応
 - リンクの修正
+- 削除のときに使う ID の修正
 
-## `src/routes/CustomerSingle.jsx`
+### `src/routes/CustomerSingle.jsx`
 
-```jsx
-import { useParams, Link } from 'react-router-dom'
-```
+::diff{file="src/routes/CustomerSingle.jsx"}
 
-```js
-const params = useParams()
-```
-
-```js
-  useEffect(() => {
-    load(params.customerId);
-  }, [params.customerId])
-```
-
-```jsx
-<Link to={`/${params.teamId}/customers`}>顧客一覧に戻る</Link>
-```
-
-# 動作確認
+## 動作確認
 
 ここまでですべての画面に対しての修正をしました。
 
@@ -667,4 +361,10 @@ const params = useParams()
 
 また、友人に見せに行けるようになりました。
 
-[次の機能追加](./03-note.md)
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

@@ -1,3 +1,8 @@
+---
+docs: true
+title: 顧客を管理する
+---
+
 # 顧客を管理する
 
 あなたの友人はある製品メーカーの営業をしています。
@@ -8,7 +13,7 @@
 
 いきなり完全なものを作るのは難しいのでまずは簡単な形から作ってみます。
 
-# データを考える
+## データを考える
 
 顧客の情報には何があるかを整理しました。
 
@@ -34,7 +39,7 @@ erDiagram
 | 電話番号 | tel | string | 顧客の電話番号 |
 | 住所 | address | string | 顧客の住所 |
 
-# 画面を考える
+## 画面を考える
 
 ```mermaid
 graph LR
@@ -48,7 +53,7 @@ graph LR
 | 顧客詳細 | 顧客の詳細を表示し、編集と削除を行う |
 | 顧客作成 | 顧客を作成する |
 
-# 機能を考える
+## 機能を考える
 
 | 機能名 | 説明 |
 | --- | --- |
@@ -58,7 +63,7 @@ graph LR
 | 顧客編集 | 顧客を編集する |
 | 顧客削除 | 顧客を削除する |
 
-# プロジェクトの作成
+## プロジェクトの作成
 
 Vite を使ってプロジェクトを作成しましょう。
 
@@ -70,7 +75,7 @@ CRM は Customer Relationship Management の略です。
 
 `my-crm` はつくられるディレクトリの名前です。好きなものをつけてください。
 
-## 対話モード
+### 対話モード
 
 対話モードでは次のように答えてください。
 
@@ -95,7 +100,7 @@ Ok to proceed? (y) y
   npm run dev
 ```
 
-## 動作確認
+### 動作確認
 
 `my-crm` ディレクトリに移動して、依存パッケージをインストールします。
 
@@ -125,7 +130,7 @@ npm install で依存パッケージをインストールします。少し時�
 http://localhost:5173/
 ```
 
-## 依存パッケージのインストール
+### 依存パッケージのインストール
 
 一度起動しているサーバーを止めて依存パッケージをインストールします。
 
@@ -138,9 +143,9 @@ http://localhost:5173/
 > npm install react-router-dom
 ```
 
-# 各画面の作成
+## 各画面の作成
 
-## ディレクトリ構造
+### ディレクトリ構造
 
 `src` の中を次のようにします。
 
@@ -162,7 +167,7 @@ http://localhost:5173/
 
 それぞれに対して規則を持つことで今後の機能追加のときに迷わないようにします。
 
-## `main.jsx`
+### `main.jsx`
 
 既存のコードの書き換えです。
 
@@ -179,7 +184,7 @@ createRoot(document.getElementById('root')).render(
 
 ```
 
-## `App.jsx`
+### `App.jsx`
 
 既存のコードの書き換えです。
 
@@ -191,7 +196,7 @@ createRoot(document.getElementById('root')).render(
 | `/:id` | `CustomerSingle` | 顧客詳細 |
 | `/new` | `CustomerCreate` | 顧客作成 |
 
-`/:id` はパスパラメータを取得するために設定しています。くわしくは [ルーティング](../01-react-basic/03-routing.md) を参照してください。
+`/:id` はパスパラメータを取得するために設定しています。くわしくは [ルーティング](../../01-react-basic/06-routing/LECTURE.md) を参照してください。
 
 ```jsx
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
@@ -215,7 +220,7 @@ export default App
 
 ```
 
-### 注意事項
+#### 注意事項
 
 次の行の順番は重要です。間違っていないか注意してください。
 
@@ -224,7 +229,7 @@ export default App
 <Route path="/new" element={<CustomerCreate />} />
 ```
 
-## `src/routes/CustomerCollection.jsx`
+### `src/routes/CustomerCollection.jsx`
 
 新しくファイルを作ります。
 
@@ -245,7 +250,7 @@ export default CustomerCollection
 
 `export default CustomerCollection` この行を忘れないようにしてください。
 
-## `src/routes/CustomerSingle.jsx`
+### `src/routes/CustomerSingle.jsx`
 
 新しくファイルを作ります。
 
@@ -264,7 +269,7 @@ export default CustomerSingle
 
 ```
 
-## `src/routes/CustomerCreate.jsx`
+### `src/routes/CustomerCreate.jsx`
 
 新しくファイルを作ります。
 
@@ -283,7 +288,7 @@ export default CustomerCreate
 
 ```
 
-## 動作確認
+### 動作確認
 
 `npm run dev` で起動して動作確認をします。
 
@@ -302,7 +307,7 @@ graph LR
   C[顧客作成]
 ```
 
-# 各画面の遷移
+## 各画面の遷移
 
 次の通り画面の遷移ができるようにしましょう
 
@@ -312,7 +317,7 @@ graph LR
   A --> C[顧客作成]
 ```
 
-## `src/routes/CustomerCollection.jsx`
+### `src/routes/CustomerCollection.jsx`
 
 ```jsx
 import { Link } from 'react-router-dom'
@@ -337,13 +342,13 @@ export default CustomerCollection
 
 ```
 
-ここでの `/cutomer-1` は `/:id` に対応します。
+ここでの `/customer-1` は `/:id` に対応します。
 
 ```jsx
 <Route path="/:id" element={<CustomerSingle />} />
 ```
 
-## `src/routes/CustomerSingle.jsx`
+### `src/routes/CustomerSingle.jsx`
 
 ```jsx
 import { Link } from "react-router-dom"
@@ -362,7 +367,7 @@ export default CustomerSingle
 
 ```
 
-## `src/routes/CustomerCreate.jsx`
+### `src/routes/CustomerCreate.jsx`
 
 ```jsx
 import { Link } from 'react-router-dom'
@@ -381,7 +386,7 @@ export default CustomerCreate
 
 ```
 
-# 顧客の作成機能
+## 顧客の作成機能
 
 顧客の作成機能を作りましょう。
 
@@ -399,11 +404,11 @@ erDiagram
 
 データに基づいたフォームを作ります。
 
-## フォームの作成
+### フォームの作成
 
 顧客作成画面にフォームを追加します。
 
-フォームの作成方法については [フォーム](../01-react-basic/04-form.md) を参照してください。
+フォームの作成方法については [フォーム](../../01-react-basic/04-form/LECTURE.md) を参照してください。
 
 `src/routes/CustomerCreate.jsx`
 
@@ -502,9 +507,9 @@ Google Chrome の場合は右クリックから「検証」という項目を選
 ```
 
 
-## 顧客の作成
+### 顧客の作成
 
-### `src/storage.js`
+#### `src/storage.js`
 
 `src/storage.js` を作ります。
 
@@ -535,7 +540,7 @@ export async function createCustomer (customer) {
 
 ブラウザのメモリ上にデータが存在します。
 
-### `src/routes/CustomerCreate.jsx`
+#### `src/routes/CustomerCreate.jsx`
 
 `src/storage.js` を使ってデータを作成します。
 
@@ -565,7 +570,7 @@ const handleSubmit = async (event) => {
 - `setValues({ ... })` でフォームをリセットします。
 - `alert('作成しました')` で作成完了を知らせます。
 
-# 顧客の一覧
+## 顧客の一覧
 
 作成したデータを一覧で見る機能を作ります。
 
@@ -602,7 +607,7 @@ export async function getCustomers () {
 
 画面を表示した段階でデータを取得する処理を実装します。
 
-詳しくは [非同期処理](../01-react-basic/05-async.md) を参照してください。
+詳しくは [非同期処理](../../01-react-basic/05-async/LECTURE.md) を参照してください。
 
 ```jsx
 import { useState, useEffect } from 'react'
@@ -678,7 +683,7 @@ export default CustomerCollection
 </ul>
 ```
 
-ここでの表示の仕方の詳細は [コンポーネント](../01-react-basic/03-component.md) を参照してください。
+ここでの表示の仕方の詳細は [コンポーネント](../../01-react-basic/03-component/LECTURE.md) を参照してください。
 
 #### 状態管理
 
@@ -718,11 +723,11 @@ useEffect(() => {
 }, [])
 ```
 
-# 顧客の閲覧
+## 顧客の閲覧
 
 作成したデータを詳細で見る機能を作ります。
 
-## 顧客の取得
+### 顧客の取得
 
 `src/storage.js` に `getCustomer` を追加します。
 
@@ -730,12 +735,12 @@ IDを指定したらそのIDのデータを取得します。
 
 ```jsx
 export async function getCustomer (id) {
-  return customer[id]
+  return customers[id]
 }
 
 ```
 
-## 顧客詳細の表示
+### 顧客詳細の表示
 
 顧客を取得して表示することができます。
 
@@ -794,7 +799,7 @@ export default CustomerSingle
 ```
 
 
-### 取得処理の実行
+#### 取得処理の実行
 
 今までは第2引数はからの配列になっていました。それは結果的にコンポーネントが表示されたタイミングで表示する動作を実現していました。
 
@@ -806,7 +811,7 @@ useEffect(() => {
 }, [param.id])
 ```
 
-## 顧客がないとき
+### 顧客がないとき
 
 現段階では永続化していないので画面を再読込するとデータが見つからなくなります。
 
@@ -816,17 +821,17 @@ useEffect(() => {
 export async function getCustomer (id) {
   const customer = customers[id]
   if (!customer) throw new Error('顧客が見つかりません')
-  return customer[id]
+  return customer
 }
 ```
 
 WebAPIを利用する場合はWebAPIがエラーを返すことが一般的です。
 
-# 顧客の編集
+## 顧客の編集
 
 単一表示の画面に対して顧客を編集する機能を作ります。
 
-## フォームの作成
+### フォームの作成
 
 まずはフォームだけを表示します。
 まだ変更処理は書いていません。
@@ -918,7 +923,7 @@ export default CustomerSingle
 
 ```
 
-## 顧客の更新
+### 顧客の更新
 
 `updateCustomer` を追加します。
 
@@ -932,7 +937,7 @@ export async function updateCustomer (customer) {
 
 ```
 
-## フォームの処理から更新処理を呼び出す
+### フォームの処理から更新処理を呼び出す
 
 `updateCustomer` を呼び出します。
 
@@ -959,17 +964,17 @@ import { getCustomer, updateCustomer } from "../storage"
   }
 ```
 
-## 動作確認
+### 動作確認
 
 一度編集して、保存してください。
 
 一覧に戻って再度詳細画面に戻って内容が変更されていることを確認してください。
 
-# 顧客の削除
+## 顧客の削除
 
 作成したデータを削除する機能を作ります。
 
-## 顧客の削除
+### 顧客の削除
 
 `src/storage.js` に `deleteCustomer` を追加します。
 
@@ -983,7 +988,7 @@ export async function deleteCustomer (id) {
 
 ```
 
-## 削除ボタンの追加
+### 削除ボタンの追加
 
 `src/routes/CustomerSingle.jsx`
 
@@ -1030,12 +1035,12 @@ export default CustomerSingle
 
 ```
 
-## 動作確認
+### 動作確認
 
 顧客作成後に削除して一覧表示に戻ってください。
 一覧から削除されています。
 
-## 削除時に画面遷移
+### 削除時に画面遷移
 
 削除後に表示されるのは混乱を招くので一覧画面に戻るようにします。
 
@@ -1061,7 +1066,7 @@ const handleDelete = async () => {
 }
 ```
 
-# データの永続化
+## データの永続化
 
 データを永続化するために localStorage に書き込みます。
 
@@ -1088,34 +1093,39 @@ export function load() {
 }
 ```
 
-## データの書き込み時に保存
+### データの書き込み時に保存
 
-`createCustomer`, `updateCustomer`, `deleteCustomer` で保存処理を呼び出します。
+`createCustomer`, `updateCustomer`, `deleteCustomer` の最後で保存処理 `save()` を呼び出します。
 
 ```js
-export function createCustomer (customer) {
+export async function createCustomer (customer) {
+  customer.id = createCustomerId()
   customers[customer.id] = customer
   save()
 }
 ```
 
 ```js
-export function updateCustomer (customer) {
+export async function updateCustomer (customer) {
+  if (!customers[customer.id]) throw new Error('顧客が見つかりません')
   customers[customer.id] = customer
   save()
 }
 ```
 
 ```js
-export function deleteCustomer (id) {
+export async function deleteCustomer (id) {
+  if (!customers[id]) throw new Error('顧客が見つかりません')
   delete customers[id]
   save()
 }
 ```
 
-## 画面起動時に読み込み
+`createCustomer` の中の `console.log(customers)` は、保存できるようになったので消しておきます。
 
-`src/main.js` はエントリポイントと呼ばれ画面が表示されるときに呼び出されるファイルです。
+### 画面起動時に読み込み
+
+`src/main.jsx` はエントリポイントと呼ばれ画面が表示されるときに呼び出されるファイルです。
 
 画面表示時に `load` を呼び出します。
 
@@ -1134,11 +1144,11 @@ createRoot(document.getElementById('root')).render(
 )
 ```
 
-## 動作確認
+### 動作確認
 
 ブラウザをリロードしてもデータが残っていることを確認してください。
 
-# まとめ
+## まとめ
 
 これで友人に顧客管理アプリのプロトタイプを見せることができます。
 
@@ -1175,4 +1185,10 @@ graph TD
 
 次の節では友人からの意見に対応していきましょう。
 
-[次の機能追加](./02-team.md)
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
