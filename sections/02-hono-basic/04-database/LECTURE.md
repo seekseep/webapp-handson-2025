@@ -1,8 +1,13 @@
+---
+docs: true
+title: データベースの用意
+---
+
 # データベースの用意
 
 このセクションでは、SQLite をセットアップし、データベースを作成してデータを操作する方法を学びます。
 
-# データについて
+## データについて
 
 次のような状態を管理するシステムを作ろうと考えているとします。
 
@@ -198,7 +203,7 @@ graph LR
 
 ---
 
-# 1. SQLite のセットアップ
+## 1. SQLite のセットアップ
 
 SQLite は軽量なデータベースで、シンプルな構成でアプリケーションに組み込むことができます。
 
@@ -208,13 +213,13 @@ Windows では [**Scoop** ](https://scoop.sh/) を使用してインストール
 
 Scoop はこの後も使うので、まずは Scoop のインストールから始めましょう。
 
-## Scoop とは
+### Scoop とは
 
 Scoop は Windows 用のパッケージマネージャで、コマンドラインからアプリケーションをインストール・アップデート・アンインストールできます。
 
 Linux の `apt` や macOS の `brew` に似た使い勝手を提供します。
 
-## 1-1. Scoop のインストール
+### 1-1. Scoop のインストール
 
 1. PowerShell を管理者権限で開き、以下のコマンドを実行します。
 
@@ -238,7 +243,7 @@ Linux の `apt` や macOS の `brew` に似た使い勝手を提供します。
    scoop bucket add main
    ```
 
-## 1-2. SQLite のインストール
+### 1-2. SQLite のインストール
 
 Scoop を使って SQLite をインストールします。
 
@@ -246,7 +251,7 @@ Scoop を使って SQLite をインストールします。
 > scoop install sqlite
 ```
 
-## 1-3. SQLiteBrowser のインストール
+### 1-3. SQLiteBrowser のインストール
 
 データベースを GUI で管理できる **DB Browser for SQLite** もインストールします。
 
@@ -271,7 +276,7 @@ scoop でインストールできない場合は公式サイトからもダウ�
 
 ---
 
-# 2. データベースの作成
+## 2. データベースの作成
 
 1. SQLite のデータベースファイルを作成するために、ターミナルで以下のコマンドを実行します。
 
@@ -294,7 +299,7 @@ scoop でインストールできない場合は公式サイトからもダウ�
 
 ---
 
-## 2-1. employee テーブルの作成
+### 2-1. employee テーブルの作成
 
 次に、`employee` テーブルを作成します。
 
@@ -328,7 +333,7 @@ PRAGMA table_info(employee);
 3|seniority|INTEGER|0|0|0
 ```
 
-## 2-2. テーブルに対しての制約
+### 2-2. テーブルに対しての制約
 
 テーブルを作るときにテーブルに対して制約を与えることができます。
 
@@ -336,23 +341,23 @@ PRAGMA table_info(employee);
 
 このようなことが起こらないようにテーブルに対して制約を与えることができます。
 
-### `PRIMARY KEY`
+#### `PRIMARY KEY`
 
 テーブルの中にあるデータそれぞれが一意であることを保証するために使います。
 
-### `NOT NULL`
+#### `NOT NULL`
 
 そのカラムが必ず値を持つことを保証するために使います。
 
-### `DEFAULT`
+#### `DEFAULT`
 
 そのカラムが値を持たない場合にデフォルトの値を持つようにします。
 
 ---
 
-# 3. データの追加と SELECT 文の実行
+## 3. データの追加と SELECT 文の実行
 
-## 3-1. データの追加
+### 3-1. データの追加
 
 以下の SQL でデータを追加します。
 
@@ -366,7 +371,7 @@ INSERT INTO employee (name, email, seniority) VALUES ('ジョーンフガート'
 INSERT INTO employee (name, email, seniority) VALUES ('左雨泽', 'yuze@zuo.ch', 9);
 ```
 
-## 4-2. データの取得
+### 4-2. データの取得
 
 追加したデータを取得します。
 
@@ -397,7 +402,7 @@ SELECT id, name, email, seniority FROM employee;
 7|左雨泽|yuze@zuo.ch|9
 ```
 
-### SELECT文
+#### SELECT文
 
 文の構造としては次のようになっています。
 
@@ -413,7 +418,7 @@ SELECT すべてを FROM ユーザーテーブルから;
 SELECT * FROM employee;
 ```
 
-### 条件を指定する
+#### 条件を指定する
 
 社歴が10年以上の社員の一覧を取得します。
 
@@ -440,7 +445,7 @@ seniority >= 10
 
 条件式の書き方には様々なものがあります。ここではWHEREを使うことで取得する内容を絞り込めることを確認してください。
 
-## テーブルをまたいだデータの参照
+### テーブルをまたいだデータの参照
 
 従業員に対して部署を設定します。
 
@@ -480,7 +485,7 @@ erDiagram
    team ||--o{ car : ""
 ```
 
-### team テーブルの作成
+#### team テーブルの作成
 
 `team` テーブルを作成します。
 
@@ -508,7 +513,7 @@ SELECT * FROM team;
 3|販売
 ```
 
-### employee テーブルの構造を変更
+#### employee テーブルの構造を変更
 
 employee テーブルの構造を確認します。
 
@@ -652,7 +657,7 @@ SELECT employee.id, employee.name, team.name
 
 部署名が表示できました。
 
-### SQLの構造
+#### SQLの構造
 
 ```sql
 SELECT なにを FROM どこから
@@ -674,9 +679,9 @@ SELECT *
 
 ---
 
-# 4. データの削除
+## 4. データの削除
 
-## 行の削除
+### 行の削除
 
 データを削除するには `DELETE` 文を使います。
 
@@ -709,7 +714,7 @@ SELECT * FROM employee;
 7|左雨泽|yuze@zuo.ch|0|
 ```
 
-## 表の削除
+### 表の削除
 
 テーブルを削除するには `DROP` 文を使います。
 
@@ -730,9 +735,9 @@ DROP TABLE employee;
 team
 ```
 
-# 理解の確認
+## 理解の確認
 
-## 社員の管理
+### 社員の管理
 
 複数の会社の社員の状態を管理するデータベースを作ります。
 
@@ -811,14 +816,14 @@ erDiagram
    team ||--o{ employee : "所属"
 ```
 
-## 基本的な課題
+### 基本的な課題
 
 - 必要なテーブルを一覧してください
 - 各テーブルに必要なカラムを決めてください
 - データベースを新たに作ってテーブルを作成してください
 - データを追加してください
 
-### 例
+#### 例
 
 会社テーブルの作成
 ```sql
@@ -897,12 +902,12 @@ INSERT INTO employee (name, email, seniority, team_id) VALUES
   ('清水健', 'shimizu@fukuoka.co.jp', 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '開発' LIMIT 1));
 ```
 
-## 応用的な課題
+### 応用的な課題
 
 - 3年以下の社歴の社員の名前とメールアドレスを取得してください
 - 10年以上の社員がいる会社名と住所と部署の名前を取得してください
 
-### 例
+#### 例
 
 ```
 SELECT name, email FROM employee WHERE seniority <= 3;
@@ -931,7 +936,7 @@ SELECT company.name, company.address, team.name
 大阪商事|大阪府大阪市|開発
 ```
 
-# まとめ
+## まとめ
 
 ここまでデータベースの構築とデータの操作を確認してきました。
 

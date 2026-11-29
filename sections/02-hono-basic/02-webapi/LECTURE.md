@@ -1,10 +1,15 @@
+---
+docs: true
+title: WebAPI
+---
+
 # WebAPI
 
 この節では WebAPI について確認します。
 
 Hono は簡単に WebAPI を作成することができます。それでは Web API とは何でしょうか。
 
-# API
+## API
 
 APIとは Application Programming Interface の略で、アプリケーション同士が相互にやり取りをするためのインターフェースのことです。
 
@@ -62,7 +67,7 @@ flowchart LR
 
 ```
 
-# Web API
+## Web API
 
 Web APIはプログラムがWeb(HTTP)を介して機能にアクセスするためのAPIです。
 
@@ -80,7 +85,7 @@ flowchart LR
     Program -->|HTTPリクエスト| MethodB
 ```
 
-## HTTP リクエスト
+### HTTP リクエスト
 
 HTTP リクエストは、Webにおけるクライアントとサーバー間の通信のことです。
 
@@ -100,19 +105,19 @@ HTTP には様々な取り決めがあります。
 
 よく見る取り決めの中にステータスコードというものがあります。
 
-## 404 Not Found
+### 404 Not Found
 
 Webページにアクセスすると 404 や NotFound というエラーが表示されることがあります。
 
 これは要求されたリソース（ページ）が見つからないときは 404 という数字を返すことにしましょうという決まりになっています。
 
-## 500 Internal Server Error
+### 500 Internal Server Error
 
 チケットの購入やセールなどでWebページにアクセスしたときに「サーバーが落ちている」などして目的の操作ができないときがあります。
 
 このときにサーバーは「500」という数字を返すことにしましょうという決まりになっています。
 
-#　BFF
+## BFF
 
 BFFはBackend For Frontendの略で、フロントエンドのためのバックエンドという意味です。
 
@@ -142,10 +147,8 @@ flowchart LR
     WebAPI --> Notification
 ```
 
-# まとめ
+## まとめ
 
 WebAPIとフロントエンドの関係を確認したうえで、Honoを使って作るWebAPIの役割を確認しました。
 
 次からは実際に WebAPI を実装してみましょう。
-
-- [簡単なWebAPIの実装](./03-basic.md)

@@ -1,15 +1,22 @@
-# 注意
+---
+docs: true
+title: データベースとWebAPIの連携
+---
 
+# データベースとWebAPIの連携
+
+:::warning
 これは Express を使った Web API のサンプルコードです。
 Honoをつかったものに随時書き換えていきます。
+:::
 
-# ORM を介して取得した値を API から返す
+## ORM を介して取得した値を API から返す
 
 このセクションでは、**Sequelize を使ってデータベースからデータを取得し、API を通じてクライアントに返す** 仕組みを実装します。
 
 ---
 
-# プロジェクトの作成
+## プロジェクトの作成
 
 まずは、プロジェクトを作成します。
 
@@ -19,7 +26,7 @@ $ cd sequelize-api
 $ npm init -y
 ```
 
-## プロジェクトの設定
+### プロジェクトの設定
 
 `"type"` を `"module"` に設定します。
 
@@ -39,7 +46,7 @@ $ npm init -y
 }
 ```
 
-## 依存パッケージのインストール
+### 依存パッケージのインストール
 
 ```powershell
 > npm i express sequelize sqlite3 cors
@@ -52,7 +59,7 @@ $ npm init -y
 | sqlite3 | データベース |
 | cors | CORS 対策 |
 
-## ディレクトリ構成
+### ディレクトリ構成
 
 次のような状態です
 
@@ -63,7 +70,7 @@ $ npm init -y
 └── package.json
 ```
 
-## app.js
+### app.js
 
 `app.js` を作成します。
 
@@ -87,17 +94,17 @@ app.listen(3000, () => {
 
 `http://localhost:3000` にアクセスすると `Hello World!` が表示されます。
 
-# データベースの用意
+## データベースの用意
 
 データベースには SQLite を使用します。
 
-## データベースの作成
+### データベースの作成
 
 ```bash
 > sqlite3 database.sqlite
 ```
 
-## テーブルの作成
+### テーブルの作成
 
 会社、部署、従業員のテーブルを作成します。
 
@@ -127,55 +134,59 @@ CREATE TABLE employee (
 );
 ```
 
-## データの挿入
+### データの挿入
 
 作成したテーブルにデータを挿入します。
 
+:::notice
+SQL の文字列は 'シングルクォート' で囲みます。SQLite 3.41.0 以降の `sqlite3` コマンドでは、"ダブルクォート" で囲んだ文字列はエラーになります。
+:::
+
 ```sql
 INSERT INTO company (name, address) VALUES
-  ("大阪商事","大阪府大阪市"),
-  ("東京貿易","東京都港区"),
-  ("福岡カンパニー","福岡県福岡市");
+  ('大阪商事','大阪府大阪市'),
+  ('東京貿易','東京都港区'),
+  ('福岡カンパニー','福岡県福岡市');
 ```
 
 ```sql
 INSERT INTO team (name, company_id) VALUES
-  ("営業", (SELECT id FROM company WHERE name = "東京貿易")),
-  ("開発", (SELECT id FROM company WHERE name = "東京貿易")),
-  ("人事", (SELECT id FROM company WHERE name = "東京貿易")),
-  ("営業", (SELECT id FROM company WHERE name = "大阪商事")),
-  ("開発", (SELECT id FROM company WHERE name = "大阪商事")),
-  ("人事", (SELECT id FROM company WHERE name = "大阪商事")),
-  ("営業", (SELECT id FROM company WHERE name = "福岡カンパニー")),
-  ("開発", (SELECT id FROM company WHERE name = "福岡カンパニー")),
-  ("人事", (SELECT id FROM company WHERE name = "福岡カンパニー"));
+  ('営業', (SELECT id FROM company WHERE name = '東京貿易')),
+  ('開発', (SELECT id FROM company WHERE name = '東京貿易')),
+  ('人事', (SELECT id FROM company WHERE name = '東京貿易')),
+  ('営業', (SELECT id FROM company WHERE name = '大阪商事')),
+  ('開発', (SELECT id FROM company WHERE name = '大阪商事')),
+  ('人事', (SELECT id FROM company WHERE name = '大阪商事')),
+  ('営業', (SELECT id FROM company WHERE name = '福岡カンパニー')),
+  ('開発', (SELECT id FROM company WHERE name = '福岡カンパニー')),
+  ('人事', (SELECT id FROM company WHERE name = '福岡カンパニー'));
 ```
 
 ```sql
 INSERT INTO employee (name, email, seniority, team_id) VALUES
-  ("田中太郎", "taro@tanaka.jp", 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "営業" LIMIT 1)),
-  ("山田花子", "hanako@yamada.jp", 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "営業" LIMIT 1)),
-  ("鈴木慶一", "keichi@suzuki.jp", 15, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "開発" LIMIT 1)),
-  ("中村恵", "megumi@nakamura.jp", 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "開発" LIMIT 1)),
-  ("木下祐介", "yusuke@kinoshita.jp", 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "人事" LIMIT 1)),
-  ("ジョーンフガート", "doe@fugate.com", 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "人事" LIMIT 1)),
-  ("左雨泽", "yuze@zuo.ch", 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "営業" LIMIT 1)),
-  ("佐藤健", "sato@tokyo.co.jp", 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "開発" LIMIT 1)),
-  ("高橋愛", "ai@tokyo.co.jp", 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "営業" LIMIT 1)),
-  ("伊藤和也", "kazuya@tokyo.co.jp", 10, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "人事" LIMIT 1)),
-  ("藤井誠", "fujii@osaka.co.jp", 6, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "営業" LIMIT 1)),
-  ("三浦亮", "miura@osaka.co.jp", 9, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "開発" LIMIT 1)),
-  ("大塚佳奈", "kana@osaka.co.jp", 4, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "人事" LIMIT 1)),
-  ("村上翔", "murakami@fukuoka.co.jp", 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "営業" LIMIT 1)),
-  ("橋本悠", "hashimoto@fukuoka.co.jp", 8, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "開発" LIMIT 1)),
-  ("松井玲奈", "rena@fukuoka.co.jp", 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "人事" LIMIT 1)),
-  ("加藤直樹", "kato@tokyo.co.jp", 12, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "東京貿易" AND team.name = "営業" LIMIT 1)),
-  ("石田健一", "ishida@osaka.co.jp", 14, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "大阪商事" AND team.name = "開発" LIMIT 1)),
-  ("小林優", "kobayashi@fukuoka.co.jp", 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "営業" LIMIT 1)),
-  ("清水健", "shimizu@fukuoka.co.jp", 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = "福岡カンパニー" AND team.name = "開発" LIMIT 1));
+  ('田中太郎', 'taro@tanaka.jp', 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
+  ('山田花子', 'hanako@yamada.jp', 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
+  ('鈴木慶一', 'keichi@suzuki.jp', 15, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '開発' LIMIT 1)),
+  ('中村恵', 'megumi@nakamura.jp', 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
+  ('木下祐介', 'yusuke@kinoshita.jp', 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '人事' LIMIT 1)),
+  ('ジョーンフガート', 'doe@fugate.com', 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '人事' LIMIT 1)),
+  ('左雨泽', 'yuze@zuo.ch', 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
+  ('佐藤健', 'sato@tokyo.co.jp', 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '開発' LIMIT 1)),
+  ('高橋愛', 'ai@tokyo.co.jp', 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
+  ('伊藤和也', 'kazuya@tokyo.co.jp', 10, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '人事' LIMIT 1)),
+  ('藤井誠', 'fujii@osaka.co.jp', 6, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '営業' LIMIT 1)),
+  ('三浦亮', 'miura@osaka.co.jp', 9, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
+  ('大塚佳奈', 'kana@osaka.co.jp', 4, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '人事' LIMIT 1)),
+  ('村上翔', 'murakami@fukuoka.co.jp', 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
+  ('橋本悠', 'hashimoto@fukuoka.co.jp', 8, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '開発' LIMIT 1)),
+  ('松井玲奈', 'rena@fukuoka.co.jp', 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '人事' LIMIT 1)),
+  ('加藤直樹', 'kato@tokyo.co.jp', 12, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
+  ('石田健一', 'ishida@osaka.co.jp', 14, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
+  ('小林優', 'kobayashi@fukuoka.co.jp', 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
+  ('清水健', 'shimizu@fukuoka.co.jp', 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '開発' LIMIT 1));
 ```
 
-## データの確認
+### データの確認
 
 ```sql
 SELECT * FROM company;
@@ -221,13 +232,13 @@ SELECT * FROM employee;
 20|清水健|shimizu@fukuoka.co.jp|7|8
 ```
 
-# 会社の一覧の取得
+## 会社の一覧の取得
 
 まずは、会社の一覧を取得するエンドポイントを作成します。
 
 最初はSQLを直接実行してデータを取得します。
 
-## エンドポイントの作成
+### エンドポイントの作成
 
 ```js
 app.get('/companies', async (req, res) => {
@@ -255,13 +266,13 @@ app.get('/companies', async (req, res) => {
 })
 ```
 
-## curl を使った動作確認
+### curl を使った動作確認
 
 ```bash
 $ curl http://localhost:3000/companies
 ```
 
-## ブラウザの開発者ツールを使った動作確認
+### ブラウザの開発者ツールを使った動作確認
 
 ブラウザの開発者ツールを使って、会社の一覧を取得します。
 
@@ -271,7 +282,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-## データベースからの取得
+### データベースからの取得
 
 SQLを実行してデータを取得します。
 
@@ -314,13 +325,13 @@ app.get('/companies', async (req, res) => {
 })
 ```
 
-## curl を使った動作確認
+### curl を使った動作確認
 
 ```bash
 $ curl http://localhost:3000/companies
 ```
 
-## ブラウザの開発者ツールを使った動作確認
+### ブラウザの開発者ツールを使った動作確認
 
 ブラウザの開発者ツールを使って、会社の一覧を取得します。
 
@@ -330,7 +341,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-# 会社の取得
+## 会社の取得
 
 会社のIDを指定して、会社の情報を取得するエンドポイントを作成します。
 
@@ -369,13 +380,13 @@ app.get('/companies/:id', async (req, res) => {
 })
 ```
 
-## curl を使った動作確認
+### curl を使った動作確認
 
 ```bash
 $ curl http://localhost:3000/companies/1
 ```
 
-## ブラウザの開発者ツールを使った動作確認
+### ブラウザの開発者ツールを使った動作確認
 
 ブラウザの開発者ツールを使って、会社の情報を取得します。
 
@@ -385,7 +396,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-# 会社の作成
+## 会社の作成
 
 新しい会社を作成するエンドポイントを作成します。
 
@@ -417,7 +428,7 @@ app.post('/companies', express.json(), async (req, res) => {
 })
 ```
 
-## curl  を使ったテスト
+### curl  を使ったテスト
 
 curl を使って、新しい会社を作成します。
 
@@ -431,7 +442,7 @@ $ curl -X POST -H "Content-Type: application/json" -d '{"name":"札幌商事","a
 $ curl http://localhost:3000/companies
 ```
 
-## 開発者ツールを使ったテスト
+### 開発者ツールを使ったテスト
 
 ブラウザで開発者ツールを使って、新しい会社を作成します。
 
@@ -458,7 +469,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-## 会社の更新
+### 会社の更新
 
 会社の情報を更新するエンドポイントを作成します。
 
@@ -495,7 +506,7 @@ app.put('/companies/:id', express.json(), async (req, res) => {
 })
 ```
 
-## curl を使ったテスト
+### curl を使ったテスト
 
 curl を使って、会社の情報を更新します。
 
@@ -509,7 +520,7 @@ $ curl -X PUT -H "Content-Type: application/json" -d '{"name":"アメリカ商�
 $ curl http://localhost:3000/companies/1
 ```
 
-## 開発者ツールを使ったテスト
+### 開発者ツールを使ったテスト
 
 ブラウザで開発者ツールを使って、会社の情報を更新します。
 
@@ -536,7 +547,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-## 会社の削除
+### 会社の削除
 
 会社を削除するエンドポイントを作成します。
 
@@ -571,7 +582,7 @@ app.delete('/companies/:id', async (req, res) => {
 })
 ```
 
-## curl を使ったテスト
+### curl を使ったテスト
 
 curl を使って、会社を削除します。
 
@@ -585,7 +596,7 @@ $ curl -X DELETE http://localhost:3000/companies/1
 $ curl http://localhost:3000/companies
 ```
 
-## 開発者ツールを使ったテスト
+### 開発者ツールを使ったテスト
 
 ブラウザで開発者ツールを使って、会社を削除します。
 
@@ -605,11 +616,11 @@ const data = await response.json()
 console.log(data)
 ```
 
-# 会社の取得の機能追加
+## 会社の取得の機能追加
 
 会社を取得した時に部署の内容も一緒に取得できるようにしましょう。
 
-## データ構造
+### データ構造
 
 次のようなデータを返すとします。
 
@@ -635,7 +646,7 @@ console.log(data)
 }
 ```
 
-## SQL
+### SQL
 
 company.id が 1 の会社の部署を取得する SQL は次のようになります。
 
@@ -657,7 +668,7 @@ WHERE
   company.id = 1
 ```
 
-## エンドポイント
+### エンドポイント
 
 ```js
 app.get('/companies/:id', async (req, res) => {
@@ -771,13 +782,13 @@ company.teams.push({
 })
 ```
 
-## curl を使った動作確認
+### curl を使った動作確認
 
 ```bash
 $ curl http://localhost:3000/companies/2
 ```
 
-## ブラウザの開発者ツールを使った動作確認
+### ブラウザの開発者ツールを使った動作確認
 
 ブラウザの開発者ツールを使って、会社の情報を取得します。
 
@@ -787,7 +798,7 @@ const data = await response.json()
 console.log(data)
 ```
 
-# コードの確認
+## コードの確認
 
 ここまで直接SQLを操作しながらWebAPIを開発してきました。
 
@@ -989,3 +1000,11 @@ app.listen(3000, () => {
 その他にもSQLを直接操作しているため、エンドポイントごとにSQLが記述されているため、コードが複雑になっています。
 
 これらの課題を解決するために、ORMを使って整理していきます。
+
+## この節を終えたときのディレクトリ
+
+::tree{from="none"}
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

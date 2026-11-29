@@ -1,94 +1,48 @@
-# 注意
+---
+docs: true
+title: ORMの利用
+---
 
+# ORMの利用
+
+:::warning
 これは Express と Sequelize を使った Web API のサンプルコードです。
 HonoとPrismaのものには随時書き換えていきます。
+:::
 
-# ORM
+前の節を終えていない人は、ここから始められます。
+
+:::download
+[この節を始めるときのファイル](./start.zip)
+:::
+
+## ORM
 
 ORM (Object-Relational Mapping) は、オブジェクトとリレーショナルデータベースのデータをマッピングするためのツールです。
 
-# データベースの準備
+## データベースの準備
 
 動作確認のためにデータの変更があったので元の状態に戻します。
 
-## 初期化用SQLの準備
+### 初期化用SQLの準備
 
 次のSQLを`init.sql`として保存します。
 
-```sql
-CREATE TABLE company (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  address TEXT NOT NULL
-);
+::diff{file="init.sql"}
 
-CREATE TABLE team (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  company_id INTEGER NOT NULL
-);
-
-CREATE TABLE employee (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL,
-  seniority INTEGER NOT NULL,
-  team_id INTEGER NOT NULL
-);
-
-INSERT INTO company (name, address) VALUES
-  ('大阪商事','大阪府大阪市'),
-  ('東京貿易','東京都港区'),
-  ('福岡カンパニー','福岡県福岡市');
-
-INSERT INTO team (name, company_id) VALUES
-  ('営業', (SELECT id FROM company WHERE name = '東京貿易')),
-  ('開発', (SELECT id FROM company WHERE name = '東京貿易')),
-  ('人事', (SELECT id FROM company WHERE name = '東京貿易')),
-  ('営業', (SELECT id FROM company WHERE name = '大阪商事')),
-  ('開発', (SELECT id FROM company WHERE name = '大阪商事')),
-  ('人事', (SELECT id FROM company WHERE name = '大阪商事')),
-  ('営業', (SELECT id FROM company WHERE name = '福岡カンパニー')),
-  ('開発', (SELECT id FROM company WHERE name = '福岡カンパニー')),
-  ('人事', (SELECT id FROM company WHERE name = '福岡カンパニー'));
-
-INSERT INTO employee (name, email, seniority, team_id) VALUES
-  ('田中太郎', 'taro@tanaka.jp', 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
-  ('山田花子', 'hanako@yamada.jp', 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
-  ('鈴木慶一', 'keichi@suzuki.jp', 15, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '開発' LIMIT 1)),
-  ('中村恵', 'megumi@nakamura.jp', 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
-  ('木下祐介', 'yusuke@kinoshita.jp', 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '人事' LIMIT 1)),
-  ('ジョーンフガート', 'doe@fugate.com', 1, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '人事' LIMIT 1)),
-  ('左雨泽', 'yuze@zuo.ch', 11, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
-  ('佐藤健', 'sato@tokyo.co.jp', 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '開発' LIMIT 1)),
-  ('高橋愛', 'ai@tokyo.co.jp', 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
-  ('伊藤和也', 'kazuya@tokyo.co.jp', 10, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '人事' LIMIT 1)),
-  ('藤井誠', 'fujii@osaka.co.jp', 6, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '営業' LIMIT 1)),
-  ('三浦亮', 'miura@osaka.co.jp', 9, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
-  ('大塚佳奈', 'kana@osaka.co.jp', 4, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '人事' LIMIT 1)),
-  ('村上翔', 'murakami@fukuoka.co.jp', 2, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
-  ('橋本悠', 'hashimoto@fukuoka.co.jp', 8, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '開発' LIMIT 1)),
-  ('松井玲奈', 'rena@fukuoka.co.jp', 5, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '人事' LIMIT 1)),
-  ('加藤直樹', 'kato@tokyo.co.jp', 12, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '東京貿易' AND team.name = '営業' LIMIT 1)),
-  ('石田健一', 'ishida@osaka.co.jp', 14, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '大阪商事' AND team.name = '開発' LIMIT 1)),
-  ('小林優', 'kobayashi@fukuoka.co.jp', 3, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '営業' LIMIT 1)),
-  ('清水健', 'shimizu@fukuoka.co.jp', 7, (SELECT team.id FROM team JOIN company ON team.company_id = company.id WHERE company.name = '福岡カンパニー' AND team.name = '開発' LIMIT 1));
-
-```
-
-## データベースの削除
+### データベースの削除
 
 ```powershell
 $ rm database.sqlite
 ```
 
-## SQLの実行
+### SQLの実行
 
 ```powershell
 $ sqlite3 database.sqlite < init.sql
 ```
 
-## データの確認
+### データの確認
 
 ```powershell
 $ sqlite3 database.sqlite
@@ -100,56 +54,19 @@ sqlite> SELECT * FROM company;
 3|福岡カンパニー|福岡県福岡市
 ```
 
-# モデルの準備
+## モデルの準備
 
-## Sequilize のセットアップ
+### Sequelize のセットアップ
 
-`sequelize.js` を作成
+::diff{file="sequelize.js"}
 
-```js
-import { Sequelize } from 'sequelize';
-
-export const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: './database.sqlite'
-});
-
-```
-
-## モデルの作成
+### モデルの作成
 
 `models` ディレクトリを作成して、`Company.js` を作成します。
 
-`models/Company.js` に次の内容を記述します。
+::diff{file="models/Company.js"}
 
-```js
-import { DataTypes } from 'sequelize';
-import { sequelize } from '../sequelize.js';
-
-const Company = sequelize.define('Company', {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  },
-  name: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  address: {
-    type: DataTypes.STRING,
-    allowNull: true,
-  },
-}, {
-  tableName: 'company',
-  timestamps: false,
-});
-
-export default Company;
-
-```
-
-# 会社の一覧の取得
+## 会社の一覧の取得
 
 会社の一覧をSequlizeを使って取得するエンドポイントを作成します。
 
@@ -199,7 +116,7 @@ app.get('/companies', async (req, res) => {
 
 `http://localhost:3000/companies` にアクセスして、データが取得できることを確認します。
 
-# 会社の取得
+## 会社の取得
 
 一度会社だけの取得として書き換えます。
 
@@ -256,7 +173,7 @@ app.get('/companies/:id', async (req, res) => {
 
 `http://localhost:3000/companies/1` にアクセスして、データが取得できることを確認します。
 
-# 会社の作成
+## 会社の作成
 
 会社の作成をSequlizeを使って書き換えます。
 
@@ -303,7 +220,7 @@ app.post('/companies', express.json(), async (req, res) => {
 
 `http://localhost:3000/companies` にPOSTリクエストを送信して、データが追加されることを確認します。
 
-# 会社の更新
+## 会社の更新
 
 会社の更新をSequlizeを使って書き換えます。
 
@@ -358,7 +275,7 @@ app.put('/companies/:id', express.json(), async (req, res) => {
 })
 ```
 
-# 会社の削除
+## 会社の削除
 
 会社の削除をSequlizeを使って書き換えます。
 
@@ -409,7 +326,7 @@ app.delete('/companies/:id', async (req, res) => {
 })
 ```
 
-#　現在のコードの確認
+## 現在のコードの確認
 
 ライブラリを導入してコードが簡潔になりました。
 
@@ -483,45 +400,13 @@ app.listen(3000, () => {
 
 ```
 
-# 参照したデータの取り方
+## 参照したデータの取り方
 
 会社を取得する時に、部署の情報も取得するようにします。
 
-## Team モデルの作成
+### Team モデルの作成
 
-`models/Team.js` を作成します。
-
-```js
-import { DataTypes } from 'sequelize';
-import { sequelize } from '../sequelize.js';
-import Company from './Company.js';
-
-const Team = sequelize.define('Team', {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  },
-  name: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  company_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: Company,
-      key: 'id',
-    },
-  },
-}, {
-  tableName: 'team',
-  timestamps: false,
-});
-
-export default Team;
-
-```
+::diff{file="models/Team.js"}
 
 `company_id` は `Company` モデルの `id` と関連付けられていることを示すために、`references` を使っています。
 
@@ -536,23 +421,13 @@ company_id: {
 },
 ```
 
-## リレーションの定義
-
-`models/index.js` を作成します。
+### リレーションの定義
 
 それぞれのモデルをインポートして、リレーションを定義します。
 
-```js
-import Company from './Company.js';
-import Team from './Team.js';
+::diff{file="models/index.js"}
 
-Team.belongsTo(Company, { foreignKey: 'company_id', as: 'company' });
-Company.hasMany(Team, { foreignKey: 'company_id', as: 'teams' });
-
-export { Company, Team };
-```
-
-## エンドポイントの修正
+### エンドポイントの修正
 
 リレーションを定義したCompnayをインポートする。
 
@@ -577,13 +452,13 @@ app.get('/companies/:id', async (req, res) => {
 
 `http://localhost:3000/companies/1` にアクセスして、データが取得できることを確認します。
 
-# 追加課題
+## 追加課題
 
 - 部署の作成、取得、更新、削除のエンドポイントを作成してください。
 - 従業員の作成、取得、更新、削除のエンドポイントを作成してください。
 - ここまでできたコードを読みやすいようにファイル分割してください。
 
-# まとめ
+## まとめ
 
 この章でははじめにSQLを使ってWebAPIからデータベースにアクセスしました。
 
@@ -592,3 +467,11 @@ app.get('/companies/:id', async (req, res) => {
 それぞれで同じものを実装しようとしたときにコード量が異なることがわかります。
 
 また、ORMの場合は事前準備が必要でした。このことから実現したい目的に応じて使い分けることが重要であることがわかります。
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
