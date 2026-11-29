@@ -5,6 +5,8 @@ title: Node.js のインストール
 
 # Node.js のインストール
 
+![Node.js のインストール](./images/00-thumbnail.svg)
+
 Node.js は JavaScript の実行環境です。
 
 Node.js の登場前は、JavaScript はブラウザ上でしか動作しませんでした。

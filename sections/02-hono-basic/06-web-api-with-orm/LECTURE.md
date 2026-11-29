@@ -5,6 +5,8 @@ title: ORMの利用
 
 # ORMの利用
 
+![ORMの利用](./images/00-thumbnail.svg)
+
 :::warning
 これは Express と Sequelize を使った Web API のサンプルコードです。
 HonoとPrismaのものには随時書き換えていきます。

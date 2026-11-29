@@ -5,6 +5,8 @@ title: 顧客の管理
 
 # 顧客の管理
 
+![顧客の管理](./images/00-thumbnail.svg)
+
 [顧客管理アプリ（フロントエンド版）](../../04-practice-only-frontend/01-introduction/LECTURE.md) では、データをブラウザの localStorage に保存していました。そのため、データはそのブラウザの中にしかなく、ほかの人と共有できませんでした。
 
 この章では、同じ顧客管理アプリを、[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) と同じ形（React のクライアント ＋ Hono の Web API ＋ SQLite のデータベース）で作り直します。データがサーバーのデータベースに入るので、同じ Web API を使う人どうしでデータを共有できます。

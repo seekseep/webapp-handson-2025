@@ -5,6 +5,8 @@ title: データベースとWebAPIの連携
 
 # データベースとWebAPIの連携
 
+![データベースとWebAPIの連携](./images/00-thumbnail.svg)
+
 :::warning
 これは Express を使った Web API のサンプルコードです。
 Honoをつかったものに随時書き換えていきます。

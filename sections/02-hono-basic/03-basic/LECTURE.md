@@ -5,6 +5,8 @@ title: 基本的なWebAPI
 
 # 基本的なWebAPI
 
+![基本的なWebAPI](./images/00-thumbnail.svg)
+
 それでは[準備したプロジェクト](../01-setup-project/LECTURE.md)を使ってWebAPIの実装をしていきます。
 
 前の節を終えていない人は、ここから始められます。

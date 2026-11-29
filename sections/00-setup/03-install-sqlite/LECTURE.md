@@ -5,6 +5,8 @@ title: SQLite のインストール
 
 # SQLite のインストール
 
+![SQLite のインストール](./images/00-thumbnail.svg)
+
 SQLiteは、軽量なデータベース管理システムです。
 
 この節では、SQLiteのインストール方法について説明します。

@@ -5,6 +5,8 @@ title: データの作成と更新と削除
 
 # データの作成と更新と削除
 
+![データの作成と更新と削除](./images/00-thumbnail.svg)
+
 この節では、タスクの作成・更新・削除を作ります。Web API には `POST`・`PUT`・`DELETE` のルートを足し、クライアントからは `fetch` で JSON を送ります。
 
 前の節を終えていない人は、ここから始められます。`api` で `npm install` と `npm run db:init`、`client` で `npm install` を実行してから始めてください。
