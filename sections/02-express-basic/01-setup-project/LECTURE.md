@@ -46,7 +46,7 @@ v18.16.0
 - [Node.js](https://nodejs.org/ja/)
 
 :::notice
-このハンズオンで使うパッケージ（Vite 8 など）は、Node.js 20.19 以上（22.12 以上を推奨）で動きます。古いバージョンが入っている場合は、[Node.js のインストール](../../00-setup/02-install-nodejs/LECTURE.md) を参考に LTS 版を入れてください。
+このハンズオンで使うパッケージ（Vite 8・Express 5 など）は、Node.js 20.19 以上（22.12 以上を推奨）で動きます。古いバージョンが入っている場合は、[Node.js のインストール](../../00-setup/02-install-nodejs/LECTURE.md) を参考に LTS 版を入れてください。
 :::
 
 ## Express のプロジェクトのセットアップ
