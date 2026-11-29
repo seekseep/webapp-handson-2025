@@ -94,7 +94,7 @@ Sequelize は SQLite の外部キーを有効にして（`PRAGMA foreign_keys = 
 
 ::diff{file="api/src/models/index.js"}
 
-- `hasMany` は「1 人の顧客がたくさんのノートを持つ」、`belongsTo` は「ノートは 1 人の顧客に属する」を表します（[ORMの利用](../../02-hono-basic/06-web-api-with-orm/LECTURE.md) の会社と部署と同じ形です）
+- `hasMany` は「1 人の顧客がたくさんのノートを持つ」、`belongsTo` は「ノートは 1 人の顧客に属する」を表します（[ORMの利用](../../02-express-basic/06-web-api-with-orm/LECTURE.md) の会社と部署と同じ形です）
 - これからは、モデルを使うファイルは `models/index.js` から読み込みます。関係を書いたファイルが必ず読み込まれるようにするためです
 
 ### ルート

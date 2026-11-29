@@ -6,7 +6,7 @@ React と Hono を使って Web アプリ開発の基本を学ぶハンズオン
 2025 年に Markdown だけで書いた教材を、handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）に移した。
 
 - 章: 00-setup（環境構築・本文だけ）／01-react-basic（Vite ＋ React の `my-react-app` を節ごとに書き換える）／
-  02-hono-basic（01・03 は Hono の `my-app`、05・06 は Express ＋ SQLite ＋ Sequelize の `sequelize-api`。02・04 は本文だけ）／
+  02-express-basic（01・03 は Hono の `my-app`、05・06 は Express ＋ SQLite ＋ Sequelize の `sequelize-api`。02・04 は本文だけ）／
   04-practice-only-frontend（Vite ＋ React ＋ React Router で localStorage に保存する顧客管理アプリ `my-crm`。01・04 は本文だけ）／
   03-cooperation（節のディレクトリに `api/`（Hono ＋ Sequelize ＋ SQLite）と `client/`（Vite ＋ React ＋ React Router）を並べたタスク管理アプリ `todo-app`。01 は本文だけ）／
   05-practice-full-stack（04 と同じ顧客管理アプリを `api/` ＋ `client/` で作り直す `my-crm`。顧客 → ノート → 組織 → 権限）

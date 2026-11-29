@@ -40,7 +40,7 @@ todo-app
 
 ## Web API を作る
 
-まずは Web API のプロジェクトを作ります。[Hono のプロジェクトのセットアップ](../../02-hono-basic/01-setup-project/LECTURE.md) では `npm create hono` を使いましたが、ここでは中身が分かるように、空のプロジェクトに Hono を入れていきます。
+まずは Web API のプロジェクトを作ります。[Hono のプロジェクトのセットアップ](../../02-express-basic/01-setup-project/LECTURE.md) では `npm create hono` を使いましたが、ここでは中身が分かるように、空のプロジェクトに Hono を入れていきます。
 
 ### プロジェクトを作る
 

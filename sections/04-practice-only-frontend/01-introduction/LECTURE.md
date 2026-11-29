@@ -49,7 +49,7 @@ erDiagram
   team ||--o{ employee : has
 ```
 
-データ構造については [データベースについて](../../02-hono-basic/04-database/LECTURE.md) のはじめに図解しています。
+データ構造については [データベースについて](../../02-express-basic/04-database/LECTURE.md) のはじめに図解しています。
 
 厳密に値を表すときもあります。
 

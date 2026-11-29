@@ -39,7 +39,7 @@ flowchart LR
 
 ### パッケージを入れる
 
-`api` のフォルダで、Sequelize と SQLite のパッケージを入れます。[ORMの利用](../../02-hono-basic/06-web-api-with-orm/LECTURE.md) で使ったものと同じです。
+`api` のフォルダで、Sequelize と SQLite のパッケージを入れます。[ORMの利用](../../02-express-basic/06-web-api-with-orm/LECTURE.md) で使ったものと同じです。
 
 ```powershell
 > cd api
@@ -76,7 +76,7 @@ flowchart LR
 database.sqlite を初期化しました
 ```
 
-`api/database.sqlite` ができます。[SQLiteBrowser](../../02-hono-basic/04-database/LECTURE.md) や `sqlite3` コマンドで開くと、`task` テーブルに 3 件入っていることを確かめられます。
+`api/database.sqlite` ができます。[SQLiteBrowser](../../02-express-basic/04-database/LECTURE.md) や `sqlite3` コマンドで開くと、`task` テーブルに 3 件入っていることを確かめられます。
 
 :::notice
 `database.sqlite` は各自のパソコンで作るファイルなので、Git には入れません（`.gitignore` に `*.sqlite` を書いています）。データを最初の状態に戻したいときは、もう一度 `npm run db:init` を実行してください。

@@ -23,7 +23,7 @@ sidebar:
 
 1. [環境構築](./00-setup/01-install-vscode/LECTURE.md) — VSCode・Node.js・SQLite を用意する
 2. [React を使ったクライアント開発](./01-react-basic/01-setup-project/LECTURE.md) — Vite で作った 1 つのプロジェクトを、節ごとに書き換えながら React の基本を学ぶ
-3. [Hono を使った Web API 開発](./02-hono-basic/01-setup-project/LECTURE.md) — Hono で Web API を作り、SQLite と ORM（Sequelize）でデータを扱う
+3. [Hono を使った Web API 開発](./02-express-basic/01-setup-project/LECTURE.md) — Hono で Web API を作り、SQLite と ORM（Sequelize）でデータを扱う
 4. [クライアントと Web API の連携](./03-cooperation/01-overview/LECTURE.md) — React のクライアントから Hono の Web API を呼び出し、SQLite のデータを読み書きするタスク管理アプリを作る
 5. [顧客管理アプリの開発（フロントエンド版）](./04-practice-only-frontend/01-introduction/LECTURE.md) — localStorage にデータを保存する顧客管理アプリを、機能を足しながら作る
 6. [顧客管理アプリの開発（完全版）](./05-practice-full-stack/01-customer/LECTURE.md) — 顧客管理アプリを、クライアント・Web API・データベースのそろった形で作り直し、ノート・組織・権限を足す

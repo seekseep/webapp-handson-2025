@@ -37,8 +37,8 @@ flowchart LR
 | 部品 | 動く場所 | 役割 | この教材で使うもの |
 | --- | --- | --- | --- |
 | クライアント | 利用者のブラウザ | 画面を表示し、利用者の操作を受け取る | React（[01 章](../../01-react-basic/01-setup-project/LECTURE.md)） |
-| Web API | サーバー | クライアントからの要求を受け取り、データを読み書きして結果を返す | Hono（[02 章](../../02-hono-basic/01-setup-project/LECTURE.md)） |
-| データベース | サーバー | データを保存する | SQLite（[データベースの用意](../../02-hono-basic/04-database/LECTURE.md)） |
+| Web API | サーバー | クライアントからの要求を受け取り、データを読み書きして結果を返す | Hono（[02 章](../../02-express-basic/01-setup-project/LECTURE.md)） |
+| データベース | サーバー | データを保存する | SQLite（[データベースの用意](../../02-express-basic/04-database/LECTURE.md)） |
 
 それぞれの部品は、直接ほかの部品の中身を触りません。
 
@@ -131,7 +131,7 @@ Web API では、操作の種類を **HTTP メソッド** で、操作する対�
 
 ## ステータスコード
 
-レスポンスには、結果を表す 3 桁の数字（ステータスコード）が付きます（[WebAPI](../../02-hono-basic/02-webapi/LECTURE.md)）。この章で使うものは次のとおりです。
+レスポンスには、結果を表す 3 桁の数字（ステータスコード）が付きます（[WebAPI](../../02-express-basic/02-webapi/LECTURE.md)）。この章で使うものは次のとおりです。
 
 | コード | 意味 | この章で返す場面 |
 | --- | --- | --- |
