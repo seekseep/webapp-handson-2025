@@ -1,0 +1,31 @@
+export const people = [{
+  name: "田中太郎",
+  introduction: "大きなパキラを育てるために貯金を頑張っている。",
+  address: "東京都",
+  age: "20"
+}, {
+  name: "山田花子",
+  introduction: "猫ときつねうどんが好き。茶色いものは美味しいと考えている。",
+  address: "大阪府",
+  age: "32"
+}, {
+  name: "木村祐一",
+  introduction: "釣りが趣味で、週末は川に出かけることが多い。",
+  address: "北海道",
+  age: "29"
+}, {
+  name: "西岡美咲",
+  introduction: "アーモンドチップをたくさん買ったので消費するためにお菓子のレシピを探している。",
+  address: "奈良県",
+  age: "22"
+}, {
+  name: "町田長介",
+  introduction: "ゴルフクラブの形が好きで集めている",
+  address: "和歌山県",
+  age: "22"
+}, {
+  name: "中村美咲",
+  introduction: "お酒が好きで、週末は友達と飲み歩くことが多い。",
+  address: "大阪府",
+  age: "39"
+}]

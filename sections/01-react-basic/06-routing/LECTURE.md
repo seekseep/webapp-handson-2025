@@ -1,3 +1,8 @@
+---
+docs: true
+title: ルーティング
+---
+
 # ルーティング
 
 あなたは勉強会の間で退屈になってAmazonのページを開いているとします。
@@ -22,23 +27,31 @@
 
 この箇所をパスと呼びます。今まで作ってきたアプリは画面遷移はないので全て `/` を表示していました。今回はルーティングを使って画面遷移を実装していきます。
 
-# Single Page Application
+前の節を終えていない人は、ここから始められます。
+
+:::download
+[この節を始めるときのファイル](./start.zip)
+:::
+
+## Single Page Application
 
 これから作る方法はSingle Page Application (SPA) と呼ばれる方法です。SPAは1つのHTMLファイルを読み込んで、JavaScriptで画面遷移を行います。画面遷移を行う際にはURLを変更しますが、ページ全体をリロードすることはありません。
 
 Ruby on RailsやDjango などのフレームワークで作られる方法をSPAと対比してMPA (Multi Page Application) と呼んだりもします。
 
-# React Router DOM
+## React Router DOM
 
 ここでは React Router DOM を使ってルーティングを設定してみましょう。
 
-## ライブラリのインストール
+### ライブラリのインストール
 
 ```bash
 npm install react-router-dom
 ```
 
-# 画面遷移
+::diff{file="package.json" by="command"}
+
+## 画面遷移
 
 ```jsx
 import {
@@ -75,7 +88,7 @@ export default App
 
 ```
 
-## 動作確認
+### 動作確認
 
 `npm run dev` でアプリを起動してください。
 
@@ -83,7 +96,7 @@ export default App
 - `http://localhost:5173/events/monthlydealevent/` にアクセスすると `セールページ` と表示されます。
 - `http://localhost:5173/dp/B09M2XFRCF` にアクセスすると `商品ページ` と表示されます。
 
-## リンクの追加
+### リンクの追加
 
 次のように画面遷移できるようにします。
 
@@ -109,7 +122,7 @@ import {
 
 各画面を移動できるようにしましょう。
 
-### トップページ
+#### トップページ
 
 ```jsx
 function Top () {
@@ -123,7 +136,7 @@ function Top () {
 }
 ```
 
-### セールページ
+#### セールページ
 
 ```jsx
 function Sale () {
@@ -139,7 +152,7 @@ function Sale () {
 }
 ```
 
-### 商品ページ
+#### 商品ページ
 
 ```jsx
 function Product () {
@@ -155,13 +168,15 @@ function Product () {
 }
 ```
 
-## 動作確認
+### 動作確認
 
 画面遷移できることを確認してみましょう。
 
-# ファイルの整理
+## ファイルの整理
 
 一つのファイルで複数の画面を実装するのは見通しが悪いのでファイルごとに分けましょう。
+
+前の節までに作った `Navigation.jsx`・`Profile.jsx`・`Caution.jsx`・`data.js` はもう使わないので削除します。
 
 次のディレクトリ構成にします。
 
@@ -179,7 +194,7 @@ function Product () {
 
 インポートするコンポーネントに気をつけながらファイルを整理してください。
 
-## `routes/Product.jsx`
+### `routes/Product.jsx`
 
 ```jsx
 import { Link } from "react-router-dom"
@@ -199,7 +214,7 @@ function Product () {
 export default Product
 ```
 
-## `routes/Sale.jsx`
+### `routes/Sale.jsx`
 
 ```jsx
 import { Link } from 'react-router-dom'
@@ -219,7 +234,7 @@ function Sale () {
 export default Sale
 ```
 
-## `routes/Top.jsx`
+### `routes/Top.jsx`
 
 ```jsx
 import { Link } from 'react-router-dom'
@@ -238,7 +253,7 @@ export default Top
 
 ```
 
-## `App.jsx`
+### `App.jsx`
 
 ```jsx
 import {
@@ -266,7 +281,7 @@ function App () {
 export default App
 ```
 
-# 商品ページを作る
+## 商品ページを作る
 
 商品ページに内容を表示してみましょう。
 
@@ -297,7 +312,7 @@ export default Product
 
 ```
 
-## もう一つ商品を追加する
+### もう一つ商品を追加する
 
 `src/routes/Product2.jsx` を作って次のようにします。
 
@@ -324,10 +339,10 @@ export default Product2
 
 ```
 
-### 画面遷移の調整
+#### 画面遷移の調整
 
 
-#### ルーティング
+##### ルーティング
 
 `src/App.jsx` を次のように変更します。
 
@@ -364,7 +379,7 @@ export default App
 ```
 
 
-#### セールのページ
+##### セールのページ
 
 セールのページから各商品ページにアクセスできるようにしましょう。
 
@@ -387,7 +402,7 @@ function Sale () {
 export default Sale
 ```
 
-# もう一つ商品を...
+## もう一つ商品を...
 
 もう一つ商品を追加したいです。
 
@@ -399,7 +414,7 @@ export default Sale
 
 これではあまりにも手間がかかります。そこでパスパラーメータを使って商品の情報を取得する方法を紹介します。
 
-## パスパラメータは
+### パスパラメータは
 
 この２つのパスはどちらも商品ページを表示します。
 
@@ -410,13 +425,13 @@ export default Sale
 
 `{}` で囲まれた部分をパスパラメータと呼びます。このパスパラメータを使って表示を切り替えます。
 
-## 商品の内容を変数にする
+### 商品の内容を変数にする
 
 `const product` に商品の情報の値を入れます。
 
 その値を使って商品を表示します。次のように変更して変わらず表示されることを確認してください。
 
-### `Produxt.jsx`
+#### `Product.jsx`
 
 ```jsx
 import { Link } from "react-router-dom"
@@ -449,7 +464,7 @@ export default Product
 ```
 
 
-### `Product2.jsx`
+#### `Product2.jsx`
 
 ```jsx
 import { Link } from "react-router-dom"
@@ -482,7 +497,7 @@ export default Product2
 
 ```
 
-## パスパラメータを設定する
+### パスパラメータを設定する
 
 `/dp/{商品ID}` の商品IDを取得するためにパスパラメータを設定します。
 
@@ -519,7 +534,7 @@ function App () {
 export default App
 ```
 
-## パスパラメータを受け取る
+### パスパラメータを受け取る
 
 `Product.jsx` を次のように変更します。
 
@@ -571,7 +586,7 @@ export default Product
 セール画面から各商品ページにアクセスできることを確認してください。
 
 
-# 理解の確認
+## 理解の確認
 
 セールも商品と同様にパスパラメータによって表示を切り替えられるようにしましょう。
 
@@ -605,11 +620,13 @@ const productsBySaleName = {
 
 ```
 
-## 実装例
+### 実装例
 
 パスは amazon を参考にしたものからデータに適応したものに変更しています。
 
-### ディレクトリ構造
+この節を終えたときのファイル（ページの最後）は、この実装例の形になっています。
+
+#### ディレクトリ構造
 
 ```
 ./src
@@ -622,7 +639,7 @@ const productsBySaleName = {
     └── Top.jsx
 ```
 
-### `App.jsx`
+#### `App.jsx`
 
 ```jsx
 import { BrowserRouter, Route, Routes } from "react-router-dom"
@@ -646,7 +663,7 @@ export default App
 
 ```
 
-### `data.js`
+#### `data.js`
 
 ```js
 const productsBySaleName = {
@@ -694,7 +711,7 @@ export function getSaleProduct (saleName, productId) {
 
 ```
 
-### `routes/Product.jsx`
+#### `routes/Product.jsx`
 
 ```jsx
 import { useParams, Link } from "react-router-dom"
@@ -725,7 +742,7 @@ export default Product
 
 ```
 
-### `routes/Sale.jsx`
+#### `routes/Sale.jsx`
 
 ```jsx
 import { useParams, Link } from "react-router-dom"
@@ -754,7 +771,7 @@ export default Sale
 
 ```
 
-### `routes/Top.jsx`
+#### `routes/Top.jsx`
 
 ```jsx
 import { Link } from "react-router-dom"
@@ -781,7 +798,7 @@ export default Top
 ```
 
 
-# まとめ
+## まとめ
 
 ここではパスによって画面を切り替える方法を react-router-dom を使って実装しました。
 
@@ -789,4 +806,10 @@ export default Top
 
 次はブラウザごとにデータを永続化するための LocalStorage に付いて学びます。
 
-[ローカルストレージ](07-local-storage.md)
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
