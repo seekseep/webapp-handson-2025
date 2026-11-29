@@ -1,6 +1,6 @@
 # 機能追加（組織）
 
-「機能追加（組織）」の節を終えたときの顧客管理アプリ（my-crm）です（Web API: Hono ＋ Node.js ＋ SQLite（Sequelize）、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
+「機能追加（組織）」の節を終えたときの顧客管理アプリ（my-crm）です（Web API: Express ＋ Node.js ＋ SQLite（Sequelize）、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
 
 ## 起動方法
 
@@ -27,7 +27,7 @@ npm run dev
 
 ```
 .
-├── api       … Web API（Hono）。ルートは src/routes/、モデルは src/models/
+├── api       … Web API（Express）。ルートは src/routes/、モデルは src/models/
 └── client    … クライアント（React）。画面は src/routes/、部品は src/components/
 ```
 

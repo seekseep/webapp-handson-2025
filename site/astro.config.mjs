@@ -136,7 +136,7 @@ export default defineConfig({
     calloutIntegration(),
     starlight({
       title: 'Webアプリ開発の基本を学ぶハンズオン',
-      description: 'React と Hono を使って Web アプリ開発の基本を学ぶ',
+      description: 'React と Express を使って Web アプリ開発の基本を学ぶ',
       customCss: [
         './src/styles/readability.css',
         './src/styles/external-links.css',
@@ -189,7 +189,7 @@ export default defineConfig({
         // Starlight v0.39+ では autogenerate を items 配列に入れる（label と autogenerate を同階層に書けない）。
         { label: '00. 環境構築', items: [{ autogenerate: { directory: '00-setup' } }] },
         { label: '01. React を使ったクライアント開発', items: [{ autogenerate: { directory: '01-react-basic' } }] },
-        { label: '02. Hono を使った Web API 開発', items: [{ autogenerate: { directory: '02-hono-basic' } }] },
+        { label: '02. Express を使った Web API 開発', items: [{ autogenerate: { directory: '02-express-basic' } }] },
         { label: '03. クライアントと Web API の連携', items: [{ autogenerate: { directory: '03-cooperation' } }] },
         { label: '04. 顧客管理アプリの開発（フロントエンド版）', items: [{ autogenerate: { directory: '04-practice-only-frontend' } }] },
         { label: '05. 顧客管理アプリの開発（完全版）', items: [{ autogenerate: { directory: '05-practice-full-stack' } }] },

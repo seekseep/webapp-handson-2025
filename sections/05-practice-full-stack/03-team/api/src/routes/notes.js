@@ -1,17 +1,17 @@
-import { Hono } from 'hono'
+import express from 'express'
 import { Note } from '../models/index.js'
 
-const notes = new Hono()
+const router = express.Router()
 
-notes.delete('/:id', async (c) => {
-  const note = await Note.findByPk(c.req.param('id'))
+router.delete('/:id', async (req, res) => {
+  const note = await Note.findByPk(req.params.id)
 
   if (!note) {
-    return c.json({ message: 'ノートが見つかりません' }, 404)
+    return res.status(404).json({ message: 'ノートが見つかりません' })
   }
 
   await note.destroy()
-  return c.body(null, 204)
+  res.status(204).end()
 })
 
-export default notes
+export default router

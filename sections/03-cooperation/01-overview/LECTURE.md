@@ -7,7 +7,7 @@ title: Webアプリケーションの概観
 
 ![Webアプリケーションの概観](./images/00-thumbnail.svg)
 
-ここまでに、React でクライアント（画面）を作り、Hono で Web API を作り、SQLite でデータベースを操作してきました。
+ここまでに、React でクライアント（画面）を作り、Express で Web API を作り、SQLite でデータベースを操作してきました。
 
 この章では、これらをつないで 1 つの Web アプリケーションにします。この節では手を動かす前に、全体がどのようにつながっているのかを確認します。
 
@@ -24,7 +24,7 @@ flowchart LR
   end
 
   subgraph Server["サーバー"]
-    WebAPI["Web API<br>（Hono）"]
+    WebAPI["Web API<br>（Express）"]
     Database[("データベース<br>（SQLite）")]
   end
 
@@ -37,8 +37,8 @@ flowchart LR
 | 部品 | 動く場所 | 役割 | この教材で使うもの |
 | --- | --- | --- | --- |
 | クライアント | 利用者のブラウザ | 画面を表示し、利用者の操作を受け取る | React（[01 章](../../01-react-basic/01-setup-project/LECTURE.md)） |
-| Web API | サーバー | クライアントからの要求を受け取り、データを読み書きして結果を返す | Hono（[02 章](../../02-hono-basic/01-setup-project/LECTURE.md)） |
-| データベース | サーバー | データを保存する | SQLite（[データベースの用意](../../02-hono-basic/04-database/LECTURE.md)） |
+| Web API | サーバー | クライアントからの要求を受け取り、データを読み書きして結果を返す | Express（[02 章](../../02-express-basic/01-setup-project/LECTURE.md)） |
+| データベース | サーバー | データを保存する | SQLite（[データベースの用意](../../02-express-basic/04-database/LECTURE.md)） |
 
 それぞれの部品は、直接ほかの部品の中身を触りません。
 
@@ -60,7 +60,7 @@ flowchart LR
       Files["HTML・JavaScript"]
     end
 
-    subgraph Hono["Hono の Web API<br>http://localhost:3000"]
+    subgraph Express["Express の Web API<br>http://localhost:3000"]
       Routes["/tasks など"]
     end
 
@@ -68,8 +68,8 @@ flowchart LR
   end
 
   Browser -->|"① 画面のファイルを取得"| Vite
-  Browser -->|"② データを取得・送信（fetch）"| Hono
-  Hono --> DB
+  Browser -->|"② データを取得・送信（fetch）"| Express
+  Express --> DB
 ```
 
 1. ブラウザは `http://localhost:5173` から React で書いた画面のファイルを受け取ります
@@ -85,7 +85,7 @@ flowchart LR
 sequenceDiagram
   actor User as 利用者
   participant Client as クライアント<br>（React）
-  participant API as Web API<br>（Hono）
+  participant API as Web API<br>（Express）
   participant DB as データベース<br>（SQLite）
 
   User->>Client: 一覧の画面を開く
@@ -131,7 +131,7 @@ Web API では、操作の種類を **HTTP メソッド** で、操作する対�
 
 ## ステータスコード
 
-レスポンスには、結果を表す 3 桁の数字（ステータスコード）が付きます（[WebAPI](../../02-hono-basic/02-webapi/LECTURE.md)）。この章で使うものは次のとおりです。
+レスポンスには、結果を表す 3 桁の数字（ステータスコード）が付きます（[WebAPI](../../02-express-basic/02-webapi/LECTURE.md)）。この章で使うものは次のとおりです。
 
 | コード | 意味 | この章で返す場面 |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ Web API は次の 5 つを用意します。
 
 ```
 todo-app
-├── api       … Hono の Web API（http://localhost:3000）
+├── api       … Express の Web API（http://localhost:3000）
 └── client    … React のクライアント（http://localhost:5173）
 ```
 

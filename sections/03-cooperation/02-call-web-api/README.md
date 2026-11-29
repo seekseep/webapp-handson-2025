@@ -1,6 +1,6 @@
 # クライアントからのWebAPIの呼び出し
 
-「クライアントからのWebAPIの呼び出し」の節を終えたときのプロジェクトです（Web API: Hono ＋ Node.js、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
+「クライアントからのWebAPIの呼び出し」の節を終えたときのプロジェクトです（Web API: Express ＋ Node.js、クライアント: Vite ＋ React）。教材の本文は [LECTURE.md](./LECTURE.md) にあります。
 
 ## 起動方法
 
@@ -26,7 +26,7 @@ npm run dev
 
 ```
 .
-├── api       … Web API（Hono）
+├── api       … Web API（Express）
 └── client    … クライアント（React）
 ```
 

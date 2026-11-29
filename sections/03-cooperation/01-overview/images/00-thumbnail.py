@@ -1,6 +1,6 @@
 # 00-thumbnail.svg
 # スキーマ: SOURCE-PATH-GOAL（3 つの部品が順につながる）
-# React・Hono・SQLite をつないで 1 つの Web アプリにする
+# React・Express・SQLite をつないで 1 つの Web アプリにする
 
 import pathlib
 import sys

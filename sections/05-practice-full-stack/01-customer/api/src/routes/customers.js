@@ -1,10 +1,11 @@
-import { Hono } from 'hono'
+import express from 'express'
 import Customer from '../models/Customer.js'
 
-const customers = new Hono()
+const router = express.Router()
 
-// リクエストの本文から、保存してよい値だけを取り出す
-function readCustomer(body) {
+// リクエストの本文から、保存してよい値だけを取り出す。
+// 本文が JSON でないときは req.body が undefined なので、body = {} として扱う
+function readCustomer(body = {}) {
   return {
     name: String(body.name ?? '').trim(),
     email: String(body.email ?? ''),
@@ -13,58 +14,58 @@ function readCustomer(body) {
   }
 }
 
-customers.get('/', async (c) => {
+router.get('/', async (req, res) => {
   const list = await Customer.findAll({ order: [['id', 'ASC']] })
-  return c.json(list)
+  res.json(list)
 })
 
-customers.get('/:id', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.get('/:id', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
-  return c.json(customer)
+  res.json(customer)
 })
 
-customers.post('/', async (c) => {
-  const values = readCustomer(await c.req.json())
+router.post('/', async (req, res) => {
+  const values = readCustomer(req.body)
 
   if (values.name === '') {
-    return c.json({ message: '名前を入力してください' }, 400)
+    return res.status(400).json({ message: '名前を入力してください' })
   }
 
   const customer = await Customer.create(values)
-  return c.json(customer, 201)
+  res.status(201).json(customer)
 })
 
-customers.put('/:id', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.put('/:id', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
-  const values = readCustomer(await c.req.json())
+  const values = readCustomer(req.body)
 
   if (values.name === '') {
-    return c.json({ message: '名前を入力してください' }, 400)
+    return res.status(400).json({ message: '名前を入力してください' })
   }
 
   await customer.update(values)
-  return c.json(customer)
+  res.json(customer)
 })
 
-customers.delete('/:id', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.delete('/:id', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
   await customer.destroy()
-  return c.body(null, 204)
+  res.status(204).end()
 })
 
-export default customers
+export default router

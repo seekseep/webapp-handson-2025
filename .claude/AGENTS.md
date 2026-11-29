@@ -2,32 +2,41 @@
 
 ## プロジェクト概要
 
-React と Hono を使って Web アプリ開発の基本を学ぶハンズオン教材（「Webアプリ開発の基本を学ぶハンズオン」）。
+React と Express を使って Web アプリ開発の基本を学ぶハンズオン教材（「Webアプリ開発の基本を学ぶハンズオン」）。
 2025 年に Markdown だけで書いた教材を、handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）に移した。
 
 - 章: 00-setup（環境構築・本文だけ）／01-react-basic（Vite ＋ React の `my-react-app` を節ごとに書き換える）／
-  02-hono-basic（01・03 は Hono の `my-app`、05・06 は Express ＋ SQLite ＋ Sequelize の `sequelize-api`。02・04 は本文だけ）／
+  02-express-basic（01・03 は Express の `my-app`、05・06 は Express ＋ SQLite（05 は `sqlite3` で SQL を直接、06 は Sequelize）の `sequelize-api`。02・04 は本文だけ）／
   04-practice-only-frontend（Vite ＋ React ＋ React Router で localStorage に保存する顧客管理アプリ `my-crm`。01・04 は本文だけ）／
-  03-cooperation（節のディレクトリに `api/`（Hono ＋ Sequelize ＋ SQLite）と `client/`（Vite ＋ React ＋ React Router）を並べたタスク管理アプリ `todo-app`。01 は本文だけ）／
+  03-cooperation（節のディレクトリに `api/`（Express ＋ Sequelize ＋ SQLite）と `client/`（Vite ＋ React ＋ React Router）を並べたタスク管理アプリ `todo-app`。01 は本文だけ）／
   05-practice-full-stack（04 と同じ顧客管理アプリを `api/` ＋ `client/` で作り直す `my-crm`。顧客 → ノート → 組織 → 権限）
-- 03・05 の `api/` は、02 章の Hono（ルーティング）と Sequelize（データベース）を組み合わせ、JavaScript（`node --watch src/index.js`）で書く。
-  02 章の 05・06 は Express、README の目的は Prisma だが、02 章で実際に教えている Sequelize に合わせた。
+- Web API はすべて Express 5（JavaScript、`node --watch src/index.js`）で書く。ORM は Express とよく組み合わせる Sequelize（Prisma は使わない）。
+  どの章も Express の書き方をそろえている:
+  - `src/index.js` … `express()`、`cors`、`express.json()`、ルーターを `app.use('/customers', customers)` でつなぐ、
+    最後に 404 のミドルウェアと、エラーのミドルウェア `(err, req, res, next)`（`err.status` が 400 番台なら
+    「本文を読めない」、それ以外は `console.error` して 500。どちらも `{ message }` の JSON）、`app.listen(3000, (error) => ...)`
+  - `src/routes/<resource>.js` … `express.Router()` に `/` から書き、`export default router`。async のハンドラーで throw / reject した
+    エラーは Express 5 が自動でエラーのミドルウェアに渡すので、try/catch は書かない
+  - 返し方は `res.json()`・`res.status(404).json({ message })`・`res.status(201).json()`・`res.status(204).end()`。
+    `req.body` は JSON でないとき `undefined` なので、`req.body ?? {}` か `function readX(body = {})` で受ける
+  - 05-04 のミドルウェアは `(req, res, next)` で、`req.user` に利用者を入れる。`app.use('/customers', currentUser, customers)` で付ける
   データベースは `api/db/init.sql` を `npm run db:init`（`api/db/init.js` が `sqlite3` パッケージで流す）で作る。`sqlite3` コマンドが無くても動くようにするため。
-  CORS は Vite のプロキシではなく `hono/cors` で `http://localhost:5173` を許可する（別のオリジンであることを学ぶため）
+  CORS は Vite のプロキシではなく `cors` パッケージで `http://localhost:5173` だけを許可する（別のオリジンであることを学ぶため）。
+  05-04 は `allowedHeaders` に `X-User-Id` を足す。02 章の 05・06 は開発者ツールから呼ぶので `cors()`（すべて許可）のまま
 - 05-04（権限）の利用者は `X-User-Id` ヘッダーで送るだけの学習用の簡略化。本文の `:::danger` で本番では使えないことを明記している。
   変えるときもこの注意は消さない
 - `api/` と `client/` を並べた節もプロジェクトとして扱うよう、`site/scripts/libs/lectures.mjs` の `PROJECT_MARKERS` に `api` と `client` を足している
-- スタックは handson-builder の 4 択のどれでもない（Vite ＋ React のクライアント、Hono / Express の Node.js サーバー）。
-  節の形は **project 方式**（節のディレクトリに `package.json` を置く。03・05 章は `api/` と `client/` にそれぞれ置く）。02 章の Hono の節は create-hono の nodejs テンプレートのまま TypeScript、03・05 章は JavaScript
+- スタックは handson-builder の 4 択のどれでもない（Vite ＋ React のクライアント、Express の Node.js サーバー）。
+  節の形は **project 方式**（節のディレクトリに `package.json` を置く。03・05 章は `api/` と `client/` にそれぞれ置く）。すべて JavaScript
 - 章ごとに別のアプリを作るので、`site/scripts/libs/lectures.mjs` の `PREVIOUS_ACROSS_CHAPTERS` は `false`。
-  02 章の 05 は 03（Hono）と別のアプリなので `::tree{from="none"}` にしている
+  02 章の 05 は 03（`my-app`）と別のアプリなので `::tree{from="none"}`・`::diff{from="none"}` にしている
 - 本文の多くは、同じファイルを 1 つの節の中で何度も書き換えていく流れ。節のディレクトリは「その節の最後の状態」
   （「実装例」がある節は実装例）なので、途中の段階のコードは本文に手で書いたまま残している。`::diff` は、
   その節で 1 回だけ作る・書き換えるファイル（ファイル分割で作るコンポーネント、モデル、`init.sql` など）と、
   コマンドが変えた `package.json`（`by="command"`）、Vite が作った直後との差分（`base="generated"`。01-react-basic/01-setup-project と 05-practice-full-stack/01-customer の `generated/`）に使っている
 - 図は Mermaid で本文に書いている（GitHub ではそのまま図になる）。サイトでは `site/src/plugins/remark-mermaid.mjs` が
   `<pre class="mermaid">` にし、`site/src/scripts/mermaid-client.js` が jsDelivr の Mermaid で描く（このリポジトリで足したもの）。
-  サムネイル（`images/00-thumbnail.svg`）はまだ無い
+  各節のサムネイル（`images/00-thumbnail.svg`）は genfig で `00-thumbnail.py` から作る（Web API の絵文字は ⚙️ `2699`）
 - SQLite のデータベース（`*.sqlite`）はコミットしない。02 章の 05・06 の受講者は本文の SQL（06 は `init.sql`）で、03・05 章は `npm run db:init` で各自作る
 
 ## 用語：章（セクション）と節（レクチャー）

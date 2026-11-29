@@ -1,11 +1,12 @@
-import { Hono } from 'hono'
+import express from 'express'
 import { requireAdmin } from '../auth.js'
 import { Customer, Note, Team } from '../models/index.js'
 
-const customers = new Hono()
+const router = express.Router()
 
-// リクエストの本文から、保存してよい値だけを取り出す
-function readCustomer(body) {
+// リクエストの本文から、保存してよい値だけを取り出す。
+// 本文が JSON でないときは req.body が undefined なので、body = {} として扱う
+function readCustomer(body = {}) {
   return {
     name: String(body.name ?? '').trim(),
     email: String(body.email ?? ''),
@@ -27,72 +28,72 @@ async function validateCustomer(values) {
   return null
 }
 
-customers.get('/', async (c) => {
+router.get('/', async (req, res) => {
   // include で、所属する組織（team）も一緒に取り出す（SQL の JOIN）
   const list = await Customer.findAll({
     include: 'team',
     order: [['id', 'ASC']],
   })
-  return c.json(list)
+  res.json(list)
 })
 
-customers.get('/:id', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'), { include: 'team' })
+router.get('/:id', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id, { include: 'team' })
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
-  return c.json(customer)
+  res.json(customer)
 })
 
-customers.post('/', async (c) => {
-  const values = readCustomer(await c.req.json())
+router.post('/', async (req, res) => {
+  const values = readCustomer(req.body)
 
   const message = await validateCustomer(values)
   if (message) {
-    return c.json({ message }, 400)
+    return res.status(400).json({ message })
   }
 
   const customer = await Customer.create(values)
-  return c.json(customer, 201)
+  res.status(201).json(customer)
 })
 
-customers.put('/:id', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.put('/:id', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
-  const values = readCustomer(await c.req.json())
+  const values = readCustomer(req.body)
 
   const message = await validateCustomer(values)
   if (message) {
-    return c.json({ message }, 400)
+    return res.status(400).json({ message })
   }
 
   await customer.update(values)
-  return c.json(customer)
+  res.json(customer)
 })
 
 // 顧客の削除は管理者だけができる
-customers.delete('/:id', requireAdmin, async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
   await customer.destroy()
-  return c.body(null, 204)
+  res.status(204).end()
 })
 
-customers.get('/:id/notes', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.get('/:id/notes', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
   const notes = await Note.findAll({
@@ -101,21 +102,21 @@ customers.get('/:id/notes', async (c) => {
     include: { association: 'user', attributes: ['id', 'name'] },
     order: [['createdAt', 'DESC']],
   })
-  return c.json(notes)
+  res.json(notes)
 })
 
-customers.post('/:id/notes', async (c) => {
-  const customer = await Customer.findByPk(c.req.param('id'))
+router.post('/:id/notes', async (req, res) => {
+  const customer = await Customer.findByPk(req.params.id)
 
   if (!customer) {
-    return c.json({ message: '顧客が見つかりません' }, 404)
+    return res.status(404).json({ message: '顧客が見つかりません' })
   }
 
-  const body = await c.req.json()
+  const body = req.body ?? {}
   const text = String(body.body ?? '').trim()
 
   if (text === '') {
-    return c.json({ message: 'ノートの本文を入力してください' }, 400)
+    return res.status(400).json({ message: 'ノートの本文を入力してください' })
   }
 
   const note = await Note.create({
@@ -123,9 +124,9 @@ customers.post('/:id/notes', async (c) => {
     createdAt: new Date().toISOString(),
     customerId: customer.id,
     // 書いた人は、リクエストの本文ではなく、currentUser が決めた利用者にする
-    userId: c.get('user').id,
+    userId: req.user.id,
   })
-  return c.json(note, 201)
+  res.status(201).json(note)
 })
 
-export default customers
+export default router

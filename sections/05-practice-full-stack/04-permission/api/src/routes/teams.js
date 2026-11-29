@@ -1,73 +1,73 @@
-import { Hono } from 'hono'
+import express from 'express'
 import { requireAdmin } from '../auth.js'
 import { Customer, Team } from '../models/index.js'
 
-const teams = new Hono()
+const router = express.Router()
 
-function readTeam(body) {
+function readTeam(body = {}) {
   return {
     name: String(body.name ?? '').trim(),
   }
 }
 
-teams.get('/', async (c) => {
+router.get('/', async (req, res) => {
   const list = await Team.findAll({ order: [['id', 'ASC']] })
-  return c.json(list)
+  res.json(list)
 })
 
-teams.get('/:id', async (c) => {
+router.get('/:id', async (req, res) => {
   // 組織に所属する顧客も一緒に返す
-  const team = await Team.findByPk(c.req.param('id'), {
+  const team = await Team.findByPk(req.params.id, {
     include: 'customers',
     order: [[{ model: Customer, as: 'customers' }, 'id', 'ASC']],
   })
 
   if (!team) {
-    return c.json({ message: '組織が見つかりません' }, 404)
+    return res.status(404).json({ message: '組織が見つかりません' })
   }
 
-  return c.json(team)
+  res.json(team)
 })
 
-teams.post('/', async (c) => {
-  const values = readTeam(await c.req.json())
+router.post('/', async (req, res) => {
+  const values = readTeam(req.body)
 
   if (values.name === '') {
-    return c.json({ message: '組織の名前を入力してください' }, 400)
+    return res.status(400).json({ message: '組織の名前を入力してください' })
   }
 
   const team = await Team.create(values)
-  return c.json(team, 201)
+  res.status(201).json(team)
 })
 
-teams.put('/:id', async (c) => {
-  const team = await Team.findByPk(c.req.param('id'))
+router.put('/:id', async (req, res) => {
+  const team = await Team.findByPk(req.params.id)
 
   if (!team) {
-    return c.json({ message: '組織が見つかりません' }, 404)
+    return res.status(404).json({ message: '組織が見つかりません' })
   }
 
-  const values = readTeam(await c.req.json())
+  const values = readTeam(req.body)
 
   if (values.name === '') {
-    return c.json({ message: '組織の名前を入力してください' }, 400)
+    return res.status(400).json({ message: '組織の名前を入力してください' })
   }
 
   await team.update(values)
-  return c.json(team)
+  res.json(team)
 })
 
 // 組織の削除は管理者だけができる
-teams.delete('/:id', requireAdmin, async (c) => {
-  const team = await Team.findByPk(c.req.param('id'))
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const team = await Team.findByPk(req.params.id)
 
   if (!team) {
-    return c.json({ message: '組織が見つかりません' }, 404)
+    return res.status(404).json({ message: '組織が見つかりません' })
   }
 
   // 所属していた顧客は消さずに「所属なし」になる（init.sql の ON DELETE SET NULL）
   await team.destroy()
-  return c.body(null, 204)
+  res.status(204).end()
 })
 
-export default teams
+export default router
