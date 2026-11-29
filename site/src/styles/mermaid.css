@@ -1,0 +1,16 @@
+/* remark-mermaid.mjs が作る図。描く前（Mermaid の読み込み中）は元の記述を薄く出す。 */
+pre.mermaid {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+pre.mermaid[data-processed='true'] {
+  color: inherit;
+}

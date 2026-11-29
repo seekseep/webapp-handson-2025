@@ -1,0 +1,26 @@
+node_modules/
+.DS_Store
+
+# 各節のプロジェクトのビルド結果
+dist/
+
+# 環境変数
+.env
+.env.local
+
+# SQLite のデータベース（受講者が sqlite3 で各自作る）
+*.sqlite
+*.sqlite3
+*.db
+
+# secrets
+*.pem
+*.key
+
+# Astro / site
+site/dist/
+site/.astro/
+site/src/content/docs/
+
+# 生成物: 各レクチャーのプロジェクト ZIP（build-downloads.mjs）
+site/public/downloads/
