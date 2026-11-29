@@ -8,7 +8,7 @@ title: 顧客管理アプリ
 この章ではブラウザで完結する顧客管理アプリを作る演習をします。
 
 データの永続化に関しては localStorage を使用します。そのため、実際に利用できるものではありません。
-後に localStorageに書き込んでいる処理をWebAPIなどに置き換えることにより、実際に利用できるものになります。
+後に localStorageに書き込んでいる処理をWebAPIなどに置き換えることにより、実際に利用できるものになります。置き換えた完全版は [顧客管理アプリの開発（完全版）](../../05-practice-full-stack/01-customer/LECTURE.md) で作ります。
 
 この章では [Reactを使ったクライアント開発](../../01-react-basic/01-setup-project/LECTURE.md) の知識を前提としています。
 

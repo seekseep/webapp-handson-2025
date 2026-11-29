@@ -468,6 +468,8 @@ app.get('/companies/:id', async (req, res) => {
 
 また、ORMの場合は事前準備が必要でした。このことから実現したい目的に応じて使い分けることが重要であることがわかります。
 
+[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) の章では、この章の Hono（ルーティング）と Sequelize（データベース）を組み合わせた Web API を作り、React のクライアントから呼び出します。
+
 ## この節を終えたときのディレクトリ
 
 ::tree
