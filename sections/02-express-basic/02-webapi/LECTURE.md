@@ -9,7 +9,7 @@ title: WebAPI
 
 この節では WebAPI について確認します。
 
-Hono は簡単に WebAPI を作成することができます。それでは Web API とは何でしょうか。
+Express を使うと WebAPI を簡単に作成することができます。それでは Web API とは何でしょうか。
 
 ## API
 
@@ -151,6 +151,6 @@ flowchart LR
 
 ## まとめ
 
-WebAPIとフロントエンドの関係を確認したうえで、Honoを使って作るWebAPIの役割を確認しました。
+WebAPIとフロントエンドの関係を確認したうえで、Expressを使って作るWebAPIの役割を確認しました。
 
 次からは実際に WebAPI を実装してみましょう。

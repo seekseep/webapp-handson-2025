@@ -7,10 +7,7 @@ title: ORMの利用
 
 ![ORMの利用](./images/00-thumbnail.svg)
 
-:::warning
-これは Express と Sequelize を使った Web API のサンプルコードです。
-HonoとPrismaのものには随時書き換えていきます。
-:::
+前の節で SQL を直接書いて作った Web API を、ORM の Sequelize を使って書き直します。
 
 前の節を終えていない人は、ここから始められます。
 
@@ -21,6 +18,16 @@ HonoとPrismaのものには随時書き換えていきます。
 ## ORM
 
 ORM (Object-Relational Mapping) は、オブジェクトとリレーショナルデータベースのデータをマッピングするためのツールです。
+
+この節では、Express とよく組み合わせて使われる ORM の [Sequelize](https://sequelize.org/) を使います。
+
+### Sequelize のインストール
+
+```powershell
+> npm install sequelize
+```
+
+::diff{file="package.json" by="command"}
 
 ## データベースの準備
 
@@ -44,6 +51,10 @@ $ rm database.sqlite
 $ sqlite3 database.sqlite < init.sql
 ```
 
+:::notice
+PowerShell では `<` が使えません。`sqlite3 database.sqlite ".read init.sql"` で `init.sql` を読み込んで実行してください。
+:::
+
 ### データの確認
 
 ```powershell
@@ -60,59 +71,53 @@ sqlite> SELECT * FROM company;
 
 ### Sequelize のセットアップ
 
-::diff{file="sequelize.js"}
+データベースへの接続を作ります。
+
+::diff{file="src/db.js"}
 
 ### モデルの作成
 
-`models` ディレクトリを作成して、`Company.js` を作成します。
+`src/models` ディレクトリを作成して、`Company.js` を作成します。
 
-::diff{file="models/Company.js"}
+::diff{file="src/models/Company.js"}
 
 ## 会社の一覧の取得
 
 会社の一覧をSequlizeを使って取得するエンドポイントを作成します。
 
+`src/routes/companies.js` の `sqlite3` を読み込んでいた行を、`Company` モデルを読み込む行に書き換えます。
+
 ```js
-import Company from './models/Company.js';
+import express from 'express'
+import Company from '../models/Company.js'
 ```
 
 ```js
-app.get('/companies', async (req, res) => {
-  const db = new sqlite.Database('./database.sqlite');
+router.get('/', async (req, res) => {
+  const db = new sqlite3.Database('./database.sqlite')
 
-  const companies = []
-
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.all('SELECT * FROM company', (err, rows) => {
-        if (err) {
-          reject(err);
-        } else {
-          for (const row of rows) {
-            companies.push({
-              id: row.id,
-              name: row.name,
-              address: row.address
-            })
-          }
-        }
-        resolve();
-      })
+  const rows = await new Promise((resolve, reject) => {
+    db.all('SELECT * FROM company', (err, rows) => {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(rows)
+      }
     })
   })
 
-  db.close();
+  db.close()
 
-  res.json(companies)
+  res.json(rows)
 })
 ```
 
 を次のように書き換えます
 
 ```js
-app.get('/companies', async (req, res) => {
-  const companies = await Company.findAll();
-  res.json(companies);
+router.get('/', async (req, res) => {
+  const companies = await Company.findAll()
+  res.json(companies)
 })
 ```
 
@@ -123,37 +128,25 @@ app.get('/companies', async (req, res) => {
 一度会社だけの取得として書き換えます。
 
 ```js
-app.get('/companies/:id', async (req, res) => {
-  const db = new sqlite.Database('./database.sqlite');
+router.get('/:id', async (req, res) => {
+  const db = new sqlite3.Database('./database.sqlite')
 
-  const id = req.params.id;
+  const id = req.params.id
 
-  let company = null;
-
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.get('SELECT * FROM company WHERE id = ?', [id], (err, row) => {
-        if (err) {
-          reject(err);
-        } else {
-          company = {
-            id: row.id,
-            name: row.name,
-            address: row.address
-          }
-        }
-        resolve();
-      })
+  const rows = await new Promise((resolve, reject) => {
+    db.all(`
+      SELECT
+      ...
+    `, [id], (err, rows) => {
+      ...
     })
   })
 
-  db.close();
+  db.close()
 
-  if (company) {
-    res.json(company)
-  } else {
-    res.status(404).json({ message: "Not Found" })
-  }
+  ...
+
+  res.json(company)
 })
 
 ```
@@ -161,17 +154,19 @@ app.get('/companies/:id', async (req, res) => {
 このコードは次のようなコードに書き換わります。
 
 ```js
-app.get('/companies/:id', async (req, res) => {
-  const id = req.params.id;
-  const company = await Company.findByPk(id);
+router.get('/:id', async (req, res) => {
+  const id = req.params.id
+  const company = await Company.findByPk(id)
 
-  if (company) {
-    res.json(company);
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (!company) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json(company)
 })
 ```
+
+`findByPk` は、主キー（`id`）で 1 件を探します。見つからなければ `null` を返します。
 
 `http://localhost:3000/companies/1` にアクセスして、データが取得できることを確認します。
 
@@ -180,28 +175,23 @@ app.get('/companies/:id', async (req, res) => {
 会社の作成をSequlizeを使って書き換えます。
 
 ```js
-app.post('/companies', express.json(), async (req, res) => {
-  const db = new sqlite.Database('./database.sqlite');
+router.post('/', async (req, res) => {
+  const db = new sqlite3.Database('./database.sqlite')
 
-  const name = req.body.name;
-  const address = req.body.address;
+  const name = req.body.name
+  const address = req.body.address
 
-  let id = null;
-
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.run('INSERT INTO company (name, address) VALUES (?, ?)', [name, address], function(err) {
-        if (err) {
-          reject(err);
-        } else {
-          id = this.lastID;
-        }
-        resolve();
-      })
+  const id = await new Promise((resolve, reject) => {
+    db.run('INSERT INTO company (name, address) VALUES (?, ?)', [name, address], function (err) {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(this.lastID)
+      }
     })
   })
 
-  db.close();
+  db.close()
 
   res.json({ id })
 })
@@ -210,195 +200,180 @@ app.post('/companies', express.json(), async (req, res) => {
 を次のように書き換えます。
 
 ```js
-app.post('/companies', express.json(), async (req, res) => {
-  const name = req.body.name;
-  const address = req.body.address;
+router.post('/', async (req, res) => {
+  const name = req.body.name
+  const address = req.body.address
 
-  const company = await Company.create({ name, address });
+  const company = await Company.create({ name, address })
 
-  res.json({ id: company.id });
+  res.json({ id: company.id })
 })
 ```
 
 `http://localhost:3000/companies` にPOSTリクエストを送信して、データが追加されることを確認します。
+
+`name` を付けずに送ると、モデルの `allowNull: false` の確認で `Company.create` がエラーになり、前の節で作ったエラーのミドルウェアが `500` を返します。
 
 ## 会社の更新
 
 会社の更新をSequlizeを使って書き換えます。
 
 ```js
-app.put('/companies/:id', express.json(), async (req, res) => {
-  const db = new sqlite.Database('./database.sqlite');
+router.put('/:id', async (req, res) => {
+  const db = new sqlite3.Database('./database.sqlite')
 
-  const id = req.params.id;
-  const name = req.body.name;
-  const address = req.body.address;
+  const id = req.params.id
+  const name = req.body.name
+  const address = req.body.address
 
-  let result = null;
-
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.run('UPDATE company SET name = ?, address = ? WHERE id = ?', [name, address, id], function(err) {
-        if (err) {
-          reject(err);
-        } else {
-          result = this.changes;
-        }
-        resolve();
-      })
+  const changes = await new Promise((resolve, reject) => {
+    db.run('UPDATE company SET name = ?, address = ? WHERE id = ?', [name, address, id], function (err) {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(this.changes)
+      }
     })
   })
 
-  db.close();
+  db.close()
 
-  if (result === 1) {
-    res.json({ id })
-  } else {
-    res.status(404).json({ message: "Not Found" })
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 ```
 
 を次のように書き換えます。
 
 ```js
-app.put('/companies/:id', express.json(), async (req, res) => {
-  const id = req.params.id;
-  const name = req.body.name;
-  const address = req.body.address;
+router.put('/:id', async (req, res) => {
+  const id = req.params.id
+  const name = req.body.name
+  const address = req.body.address
 
-  const result = await Company.update({ name, address }, { where: { id } });
+  const [changes] = await Company.update({ name, address }, { where: { id } })
 
-  if (result[0] === 1) {
-    res.json({ id });
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 ```
+
+`Company.update` は、変更した行の数を配列の 1 つ目に入れて返します。`const [changes] = ...` で 1 つ目を取り出しています。
 
 ## 会社の削除
 
 会社の削除をSequlizeを使って書き換えます。
 
 ```js
-app.delete('/companies/:id', async (req, res) => {
-  const db = new sqlite.Database('./database.sqlite');
+router.delete('/:id', async (req, res) => {
+  const db = new sqlite3.Database('./database.sqlite')
 
-  const id = req.params.id;
+  const id = req.params.id
 
-  let result = null;
-
-  await new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.run('DELETE FROM company WHERE id = ?', [id], function(err) {
-        if (err) {
-          reject(err);
-        } else {
-          result = this.changes;
-        }
-        resolve();
-      })
+  const changes = await new Promise((resolve, reject) => {
+    db.run('DELETE FROM company WHERE id = ?', [id], function (err) {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(this.changes)
+      }
     })
   })
 
-  db.close();
+  db.close()
 
-  if (result === 1) {
-    res.json({ id })
-  } else {
-    res.status(404).json({ message: "Not Found" })
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 ```
 
 を次のように書き換えます。
 
 ```js
-app.delete('/companies/:id', async (req, res) => {
-  const id = req.params.id;
+router.delete('/:id', async (req, res) => {
+  const id = req.params.id
 
-  const result = await Company.destroy({ where: { id } });
+  const changes = await Company.destroy({ where: { id } })
 
-  if (result === 1) {
-    res.json({ id });
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 ```
 
 ## 現在のコードの確認
 
-ライブラリを導入してコードが簡潔になりました。
+ライブラリを導入してコードが簡潔になりました。`src/routes/companies.js` は次のようになっています。`src/index.js` は前の節のままです。
 
 ```js
-import express from 'express';
-import cors from 'cors';
-import Company from './models/Company.js';
+import express from 'express'
+import Company from '../models/Company.js'
 
-const app = express();
+const router = express.Router()
 
-app.use(cors());
-
-app.get('/', (req, res) => {
-  res.send('Hello World!');
-});
-
-app.get('/companies', async (req, res) => {
-  const companies = await Company.findAll();
-  res.json(companies);
+router.get('/', async (req, res) => {
+  const companies = await Company.findAll()
+  res.json(companies)
 })
 
-app.get('/companies/:id', async (req, res) => {
-  const id = req.params.id;
-  const company = await Company.findByPk(id);
+router.get('/:id', async (req, res) => {
+  const id = req.params.id
+  const company = await Company.findByPk(id)
 
-  if (company) {
-    res.json(company);
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (!company) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json(company)
 })
 
-app.post('/companies', express.json(), async (req, res) => {
-  const name = req.body.name;
-  const address = req.body.address;
+router.post('/', async (req, res) => {
+  const name = req.body.name
+  const address = req.body.address
 
-  const company = await Company.create({ name, address });
+  const company = await Company.create({ name, address })
 
-  res.json({ id: company.id });
+  res.json({ id: company.id })
 })
 
-app.put('/companies/:id', express.json(), async (req, res) => {
-  const id = req.params.id;
-  const name = req.body.name;
-  const address = req.body.address;
+router.put('/:id', async (req, res) => {
+  const id = req.params.id
+  const name = req.body.name
+  const address = req.body.address
 
-  const result = await Company.update({ name, address }, { where: { id } });
+  const [changes] = await Company.update({ name, address }, { where: { id } })
 
-  if (result[0] === 1) {
-    res.json({ id });
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 
-app.delete('/companies/:id', async (req, res) => {
-  const id = req.params.id;
+router.delete('/:id', async (req, res) => {
+  const id = req.params.id
 
-  const result = await Company.destroy({ where: { id } });
+  const changes = await Company.destroy({ where: { id } })
 
-  if (result === 1) {
-    res.json({ id });
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (changes === 0) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json({ id })
 })
 
-app.listen(3000, () => {
-  console.log("Server is running on http://localhost:3000");
-})
+export default router
 
 ```
 
@@ -408,7 +383,7 @@ app.listen(3000, () => {
 
 ### Team モデルの作成
 
-::diff{file="models/Team.js"}
+::diff{file="src/models/Team.js"}
 
 `company_id` は `Company` モデルの `id` と関連付けられていることを示すために、`references` を使っています。
 
@@ -427,38 +402,40 @@ company_id: {
 
 それぞれのモデルをインポートして、リレーションを定義します。
 
-::diff{file="models/index.js"}
+::diff{file="src/models/index.js"}
 
 ### エンドポイントの修正
 
-リレーションを定義したCompnayをインポートする。
+`src/routes/companies.js` で、リレーションを定義したCompanyをインポートする。
 
 ```js
-import { Company } from './models/index.js';
+import { Company } from '../models/index.js'
 ```
 
 実行時に teams を含めて取得するように修正します。
 
 ```js
-app.get('/companies/:id', async (req, res) => {
-  const id = req.params.id;
-  const company = await Company.findByPk(id, { include: 'teams' });
+router.get('/:id', async (req, res) => {
+  const id = req.params.id
+  const company = await Company.findByPk(id, { include: 'teams' })
 
-  if (company) {
-    res.json(company);
-  } else {
-    res.status(404).json({ message: "Not Found" });
+  if (!company) {
+    return res.status(404).json({ message: 'Not Found' })
   }
+
+  res.json(company)
 })
 ```
+
+- `include: 'teams'` で、`hasMany` に付けた名前（`as: 'teams'`）の部署も一緒に取り出します
+- Sequelize は `LEFT OUTER JOIN` の SQL を作るので、部署の無い会社も `"teams":[]` として取り出せます。前の節で SQL を書いて組み立てた形を、1 行で作れます
 
 `http://localhost:3000/companies/1` にアクセスして、データが取得できることを確認します。
 
 ## 追加課題
 
-- 部署の作成、取得、更新、削除のエンドポイントを作成してください。
-- 従業員の作成、取得、更新、削除のエンドポイントを作成してください。
-- ここまでできたコードを読みやすいようにファイル分割してください。
+- 部署の作成、取得、更新、削除のエンドポイントを、`src/routes/teams.js` のルーターに作成してください。
+- 従業員の作成、取得、更新、削除のエンドポイントを、`src/routes/employees.js` のルーターに作成してください（`Employee` モデルも作ります）。
 
 ## まとめ
 
@@ -470,7 +447,7 @@ app.get('/companies/:id', async (req, res) => {
 
 また、ORMの場合は事前準備が必要でした。このことから実現したい目的に応じて使い分けることが重要であることがわかります。
 
-[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) の章では、この章の Hono（ルーティング）と Sequelize（データベース）を組み合わせた Web API を作り、React のクライアントから呼び出します。
+[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) の章では、この章の Express（ルーティング）と Sequelize（データベース）を組み合わせた Web API を作り、React のクライアントから呼び出します。
 
 ## この節を終えたときのディレクトリ
 

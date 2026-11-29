@@ -1,5 +1,5 @@
-import { DataTypes } from 'sequelize';
-import { sequelize } from '../sequelize.js';
+import { DataTypes } from 'sequelize'
+import { sequelize } from '../db.js'
 
 const Company = sequelize.define('Company', {
   id: {
@@ -18,6 +18,6 @@ const Company = sequelize.define('Company', {
 }, {
   tableName: 'company',
   timestamps: false,
-});
+})
 
-export default Company;
+export default Company

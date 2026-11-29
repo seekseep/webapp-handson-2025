@@ -9,7 +9,14 @@
 ```bash
 npm install
 sqlite3 database.sqlite
-node app.js
+npm run dev
 ```
 
-<http://localhost:3000> で起動します。
+<http://localhost:3000> で起動します。ファイルを変更すると自動で再起動します。
+
+## npm scripts
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | `node --watch` で開発用のサーバーを起動する |
+| `npm run start` | そのまま起動する |

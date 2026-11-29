@@ -27,44 +27,43 @@ title: 基本的なWebAPI
 
 この状態でファイルを変更すると自動で再起動します。
 
-## Hello Hono の確認
+## Hello Express の確認
 
-`./src/index.ts` の中身は次のとおりになっています。
+`./src/index.js` の中身は次のとおりになっています。
 
-```ts
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+```js
+import express from 'express'
 
-const app = new Hono()
+const app = express()
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
+app.get('/', (req, res) => {
+  res.send('Hello Express!')
 })
 
-serve({
-  fetch: app.fetch,
-  port: 3000
-}, (info) => {
-  console.log(`Server is running on http://localhost:${info.port}`)
+app.listen(3000, (error) => {
+  if (error) {
+    throw error
+  }
+  console.log('Server is running on http://localhost:3000')
 })
 
 ```
 
-### Hello Hono! を変えてみる
+### Hello Express! を変えてみる
 
 次のコードを
 
-```ts
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
+```js
+app.get('/', (req, res) => {
+  res.send('Hello Express!')
 })
 ```
 
 次のように変更しましょう。
 
-```ts
-app.get('/', (c) => {
-  return c.text('こんにちは Hono!')
+```js
+app.get('/', (req, res) => {
+  res.send('こんにちは Express!')
 })
 ```
 
@@ -72,7 +71,7 @@ app.get('/', (c) => {
 
 ブラウザで `http://localhost:3000` にアクセスします。
 
-`こんにちは Hono!` と表示されていれば成功です。
+`こんにちは Express!` と表示されていれば成功です。
 
 表示されない場合はサーバーが起動しているかを確認しましょう。
 
@@ -80,43 +79,44 @@ app.get('/', (c) => {
 
 次のコードを追加してください。
 
-```ts
-app.get('/user', (c) => {
-  return c.json({
+```js
+app.get('/user', (req, res) => {
+  res.json({
     name: '田中太郎',
     age: 18
   })
 })
 ```
 
+`res.json(...)` は、渡した値を JSON の文字列にして返します。レスポンスの `Content-Type` も `application/json` にしてくれます。
+
 ### コード全体
 
 コード全体は次のようになっています。
 
-コードの階層構造が崩れていないことに注意してください。
+コードの階層構造が崩れていないことに注意してください。`app.listen(...)` は最後に書きます。
 
-```ts
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+```js
+import express from 'express'
 
-const app = new Hono()
+const app = express()
 
-app.get('/', (c) => {
-  return c.text('こんにちは Hono!')
+app.get('/', (req, res) => {
+  res.send('こんにちは Express!')
 })
 
-app.get('/user', (c) => {
-  return c.json({
+app.get('/user', (req, res) => {
+  res.json({
     name: '田中太郎',
     age: 18
   })
 })
 
-serve({
-  fetch: app.fetch,
-  port: 3000
-}, (info) => {
-  console.log(`Server is running on http://localhost:${info.port}`)
+app.listen(3000, (error) => {
+  if (error) {
+    throw error
+  }
+  console.log('Server is running on http://localhost:3000')
 })
 
 ```
@@ -191,37 +191,37 @@ IDを指定してユーザーを取得するようなAPIを作成してみまし
 
 ### コード
 
-```ts
-app.get('/user/:id', (c) => {
-  const id = c.req.param('id')
+```js
+app.get('/user/:id', (req, res) => {
+  const id = req.params.id
 
-  if (id == '1') {
-    return c.json({
+  if (id === '1') {
+    return res.json({
       name: '田中太郎', age: 18,
       address: '東京都',
       hobbies: ['サッカー', 'バスケットボール']
     })
   }
 
-  if (id == '2') {
-    return c.json({
+  if (id === '2') {
+    return res.json({
       name: '山田花子', age: 20,
       address: '大阪府',
       hobbies: ['バレーボール', 'テニス']
     })
   }
 
-  if (id == '3') {
-    return c.json({
+  if (id === '3') {
+    return res.json({
       name: '佐藤次郎', age: 22,
       address: '北海道',
       hobbies: ['野球', 'サッカー']
     })
   }
 
-  return c.json({
-      message: 'User not found'
-  }, 404)
+  res.status(404).json({
+    message: 'User not found'
+  })
 })
 ```
 
@@ -231,11 +231,15 @@ app.get('/user/:id', (c) => {
 
 プログラムの中では次のようにして取り出しています。
 
-```ts
-const id = c.req.param('id')
+```js
+const id = req.params.id
 ```
 
-if 文を使って `id` の値によって返すデータを変更しています。
+パスから取り出した値は文字列です。そのため `'1'` のような文字列と比べています。
+
+if 文を使って `id` の値によって返すデータを変更しています。`return res.json(...)` のように `return` を付けているのは、レスポンスを返したあとに下の処理へ進まないようにするためです。
+
+どれにも当てはまらないときは、`res.status(404)` でステータスコードを `404`（見つからない）にしてから、`json(...)` でメッセージを返します。
 
 ### 動作確認
 
@@ -245,6 +249,8 @@ if 文を使って `id` の値によって返すデータを変更していま�
 - `http://localhost:3000/user/3`
 
 それぞれに対応したJSONが表示されていれば成功です。
+
+`http://localhost:3000/user/4` を開くと `{"message":"User not found"}` が表示されます。開発者ツールの「Network」で、ステータスが `404` になっていることも確かめましょう。
 
 ## ユーザーの一覧
 
@@ -256,7 +262,7 @@ if 文を使って `id` の値によって返すデータを変更していま�
 
 ### コード
 
-```ts
+```js
 const users = [
   {
     id: 1,
@@ -281,14 +287,14 @@ const users = [
   }
 ]
 
-app.get('/users', (c) => {
-  return c.json(users)
+app.get('/users', (req, res) => {
+  res.json(users)
 })
 ```
 
 ## まとめ
 
-この節では、Honoを使ったWebAPIの実装を行いました。
+この節では、Expressを使ったWebAPIの実装を行いました。
 
 次はデータベースの基本的な操作を確認していきます。
 
