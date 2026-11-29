@@ -10,6 +10,7 @@
  *   - example                     … example 方式（静的ブラウザアプリ系・Office マクロ系）。
  *                                   ::diff{file="example/main.js"} のように example/ から書く
  *   - apps                        … ルートに apps/api・apps/ui を並べるモノレポ
+ *   - api / client                … 節のディレクトリに api/（Web API）と client/（React）を並べる形（03・05 章）
  * 題材に合わせて増やしてよい。環境構築の節のように本文だけのレクチャーは並びには入るが、
  * 「前の節」の候補にはならない。
  */
@@ -20,7 +21,7 @@ import path from 'node:path';
 import { EXAMPLE_ZIP_ROOT, exampleDirOf, parseLectureRel } from './naming.mjs';
 import { ROOT } from './paths.mjs';
 
-const PROJECT_MARKERS = ['package.json', 'compose.yaml', 'example', 'apps'];
+const PROJECT_MARKERS = ['package.json', 'compose.yaml', 'example', 'apps', 'api', 'client'];
 const NUMBERED = /^\d\d-/;
 
 /**

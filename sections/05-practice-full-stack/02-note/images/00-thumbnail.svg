@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="900" height="290" fill="#ffffff"/>
+<text x="450" y="52" text-anchor="middle" font-size="32.5" fill="#0f172a" font-weight="700">顧客にノートを足す</text>
+<path d="M155.0 114.2 A85.0 19.2 0 0 0 325.0 114.2 L325.0 195.8 A85.0 19.2 0 0 1 155.0 195.8 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<ellipse cx="240.0" cy="114.2" rx="85.0" ry="19.2" fill="#dbeafe" stroke="#3b82f6" stroke-width="2.5"/>
+<text x="240" y="172.037" text-anchor="middle" font-size="21.25" fill="#1d4ed8" font-weight="600">customers</text>
+<path d="M575.0 114.2 A85.0 19.2 0 0 0 745.0 114.2 L745.0 195.8 A85.0 19.2 0 0 1 575.0 195.8 Z" fill="#fef9c3" stroke="#f59e0b" stroke-width="3.5"/>
+<ellipse cx="660.0" cy="114.2" rx="85.0" ry="19.2" fill="#fef9c3" stroke="#f59e0b" stroke-width="2.5"/>
+<text x="660" y="172.037" text-anchor="middle" font-size="21.25" fill="#b45309" font-weight="600">notes</text>
+<path d="M331.00 155.00 L416.65 155.00" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M483.35 155.00 L569.00 155.00" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="450" y="160.688" text-anchor="middle" font-size="16.25" fill="#0f172a" font-weight="400">1 対 多</text>
+<text x="450" y="268" text-anchor="middle" font-size="16.25" fill="#475569" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">GET /customers/:id/notes</text>
+</svg>

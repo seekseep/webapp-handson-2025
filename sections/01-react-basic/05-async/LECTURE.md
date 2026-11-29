@@ -5,6 +5,8 @@ title: 非同期処理
 
 # 非同期処理
 
+![非同期処理](./images/00-thumbnail.svg)
+
 Webで非同期処理が出てきたのは、Ajaxが登場してからです。Ajax は Asynchronous JavaScript and XML の略で、非同期処理を行うための技術です。
 
 Google Map は世界中の地図を様々な縮尺で表示することができます。ただし、その地図データをすべてダウンロードするとなると大きなデータになることが想像できます。

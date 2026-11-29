@@ -5,6 +5,8 @@ title: Visual Studio Codeのインストール
 
 # Visual Studio Codeのインストール
 
+![Visual Studio Codeのインストール](./images/00-thumbnail.svg)
+
 エディタはすでに使い慣れているものがある場合は、そのエディタを使っても構いません。
 
 Visual Studio Code は Microsoft 社が提供しているオープンソースのエディタです。

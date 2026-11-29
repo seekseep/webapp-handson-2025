@@ -7,22 +7,28 @@ React と Hono を使って Web アプリ開発の基本を学ぶハンズオン
 
 - 章: 00-setup（環境構築・本文だけ）／01-react-basic（Vite ＋ React の `my-react-app` を節ごとに書き換える）／
   02-hono-basic（01・03 は Hono の `my-app`、05・06 は Express ＋ SQLite ＋ Sequelize の `sequelize-api`。02・04 は本文だけ）／
-  04-practice-only-frontend（Vite ＋ React ＋ React Router で localStorage に保存する顧客管理アプリ `my-crm`。01・04 は本文だけ）
-- 03-cooperation（クライアントと Web API の連携）と 05-practice（顧客管理アプリの開発・完全版）は **準備中**。
-  ディレクトリは作っておらず、サイトにも載せていない（ルートの README の「準備中の章」に予定だけ書いている）。
-  作るときは `sections/03-.../` を足し、`site/astro.config.mjs` の sidebar に足す
+  04-practice-only-frontend（Vite ＋ React ＋ React Router で localStorage に保存する顧客管理アプリ `my-crm`。01・04 は本文だけ）／
+  03-cooperation（節のディレクトリに `api/`（Hono ＋ Sequelize ＋ SQLite）と `client/`（Vite ＋ React ＋ React Router）を並べたタスク管理アプリ `todo-app`。01 は本文だけ）／
+  05-practice-full-stack（04 と同じ顧客管理アプリを `api/` ＋ `client/` で作り直す `my-crm`。顧客 → ノート → 組織 → 権限）
+- 03・05 の `api/` は、02 章の Hono（ルーティング）と Sequelize（データベース）を組み合わせ、JavaScript（`node --watch src/index.js`）で書く。
+  02 章の 05・06 は Express、README の目的は Prisma だが、02 章で実際に教えている Sequelize に合わせた。
+  データベースは `api/db/init.sql` を `npm run db:init`（`api/db/init.js` が `sqlite3` パッケージで流す）で作る。`sqlite3` コマンドが無くても動くようにするため。
+  CORS は Vite のプロキシではなく `hono/cors` で `http://localhost:5173` を許可する（別のオリジンであることを学ぶため）
+- 05-04（権限）の利用者は `X-User-Id` ヘッダーで送るだけの学習用の簡略化。本文の `:::danger` で本番では使えないことを明記している。
+  変えるときもこの注意は消さない
+- `api/` と `client/` を並べた節もプロジェクトとして扱うよう、`site/scripts/libs/lectures.mjs` の `PROJECT_MARKERS` に `api` と `client` を足している
 - スタックは handson-builder の 4 択のどれでもない（Vite ＋ React のクライアント、Hono / Express の Node.js サーバー）。
-  節の形は **project 方式**（節のディレクトリに `package.json` を置く）。Hono の節は create-hono の nodejs テンプレートのまま TypeScript
+  節の形は **project 方式**（節のディレクトリに `package.json` を置く。03・05 章は `api/` と `client/` にそれぞれ置く）。02 章の Hono の節は create-hono の nodejs テンプレートのまま TypeScript、03・05 章は JavaScript
 - 章ごとに別のアプリを作るので、`site/scripts/libs/lectures.mjs` の `PREVIOUS_ACROSS_CHAPTERS` は `false`。
   02 章の 05 は 03（Hono）と別のアプリなので `::tree{from="none"}` にしている
 - 本文の多くは、同じファイルを 1 つの節の中で何度も書き換えていく流れ。節のディレクトリは「その節の最後の状態」
   （「実装例」がある節は実装例）なので、途中の段階のコードは本文に手で書いたまま残している。`::diff` は、
   その節で 1 回だけ作る・書き換えるファイル（ファイル分割で作るコンポーネント、モデル、`init.sql` など）と、
-  コマンドが変えた `package.json`（`by="command"`）、Vite が作った直後との差分（`base="generated"`。01-react-basic/01-setup-project の `generated/`）に使っている
+  コマンドが変えた `package.json`（`by="command"`）、Vite が作った直後との差分（`base="generated"`。01-react-basic/01-setup-project と 05-practice-full-stack/01-customer の `generated/`）に使っている
 - 図は Mermaid で本文に書いている（GitHub ではそのまま図になる）。サイトでは `site/src/plugins/remark-mermaid.mjs` が
   `<pre class="mermaid">` にし、`site/src/scripts/mermaid-client.js` が jsDelivr の Mermaid で描く（このリポジトリで足したもの）。
   サムネイル（`images/00-thumbnail.svg`）はまだ無い
-- SQLite のデータベース（`*.sqlite`）はコミットしない。05・06 の受講者は本文の SQL（06 は `init.sql`）で各自作る
+- SQLite のデータベース（`*.sqlite`）はコミットしない。02 章の 05・06 の受講者は本文の SQL（06 は `init.sql`）で、03・05 章は `npm run db:init` で各自作る
 
 ## 用語：章（セクション）と節（レクチャー）
 

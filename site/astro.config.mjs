@@ -187,11 +187,12 @@ export default defineConfig({
         { label: 'はじめに', link: '/' },
         // レクチャーのセクションを追加したらここに足す。
         // Starlight v0.39+ では autogenerate を items 配列に入れる（label と autogenerate を同階層に書けない）。
-        // 03（クライアントと Web API の連携）と 05（顧客管理アプリの開発・完全版）は準備中なので載せていない。
         { label: '00. 環境構築', items: [{ autogenerate: { directory: '00-setup' } }] },
         { label: '01. React を使ったクライアント開発', items: [{ autogenerate: { directory: '01-react-basic' } }] },
         { label: '02. Hono を使った Web API 開発', items: [{ autogenerate: { directory: '02-hono-basic' } }] },
+        { label: '03. クライアントと Web API の連携', items: [{ autogenerate: { directory: '03-cooperation' } }] },
         { label: '04. 顧客管理アプリの開発（フロントエンド版）', items: [{ autogenerate: { directory: '04-practice-only-frontend' } }] },
+        { label: '05. 顧客管理アプリの開発（完全版）', items: [{ autogenerate: { directory: '05-practice-full-stack' } }] },
         // 過去のハンズオンの一覧（sections/PAST-HANDSON.md）。セクションを足したら、この上に足す。
         { label: '過去のハンズオン', link: '/past-handson/' },
       ],

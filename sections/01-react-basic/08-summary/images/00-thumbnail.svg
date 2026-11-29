@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="900" height="290" fill="#ffffff"/>
+<text x="450" y="52" text-anchor="middle" font-size="32.5" fill="#0f172a" font-weight="700">React で学んだことを振り返る</text>
+<rect x="80" y="92" width="220" height="66" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<text x="190" y="132.438" text-anchor="middle" font-size="21.25" fill="#1d4ed8" font-weight="600">プロジェクト</text>
+<rect x="340" y="92" width="220" height="66" rx="16" fill="#fef9c3" stroke="#f59e0b" stroke-width="3.5"/>
+<text x="450" y="132.438" text-anchor="middle" font-size="21.25" fill="#b45309" font-weight="600">状態</text>
+<rect x="600" y="92" width="220" height="66" rx="16" fill="#dcfce7" stroke="#22c55e" stroke-width="3.5"/>
+<text x="710" y="132.438" text-anchor="middle" font-size="21.25" fill="#15803d" font-weight="600">コンポーネント</text>
+<rect x="80" y="182" width="220" height="66" rx="16" fill="#ffedd5" stroke="#f97316" stroke-width="3.5"/>
+<text x="190" y="222.438" text-anchor="middle" font-size="21.25" fill="#c2410c" font-weight="600">フォーム</text>
+<rect x="340" y="182" width="220" height="66" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3.5"/>
+<text x="450" y="222.438" text-anchor="middle" font-size="21.25" fill="#6d28d9" font-weight="600">非同期処理</text>
+<rect x="600" y="182" width="220" height="66" rx="16" fill="#ccfbf1" stroke="#14b8a6" stroke-width="3.5"/>
+<text x="710" y="222.438" text-anchor="middle" font-size="21.25" fill="#0f766e" font-weight="600">localStorage</text>
+</svg>

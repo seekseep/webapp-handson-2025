@@ -5,6 +5,8 @@ title: Reactのプロジェクトの作成
 
 # Reactのプロジェクトの作成
 
+![Reactのプロジェクトの作成](./images/00-thumbnail.svg)
+
 この節では、React のプロジェクトの作り方について説明します。
 
 ## Viteを使ったプロジェクトの作成

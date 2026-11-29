@@ -5,6 +5,8 @@ title: ORMの利用
 
 # ORMの利用
 
+![ORMの利用](./images/00-thumbnail.svg)
+
 :::warning
 これは Express と Sequelize を使った Web API のサンプルコードです。
 HonoとPrismaのものには随時書き換えていきます。
@@ -467,6 +469,8 @@ app.get('/companies/:id', async (req, res) => {
 それぞれで同じものを実装しようとしたときにコード量が異なることがわかります。
 
 また、ORMの場合は事前準備が必要でした。このことから実現したい目的に応じて使い分けることが重要であることがわかります。
+
+[クライアントと Web API の連携](../../03-cooperation/01-overview/LECTURE.md) の章では、この章の Hono（ルーティング）と Sequelize（データベース）を組み合わせた Web API を作り、React のクライアントから呼び出します。
 
 ## この節を終えたときのディレクトリ
 

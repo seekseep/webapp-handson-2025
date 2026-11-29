@@ -5,6 +5,8 @@ title: WebAPI
 
 # WebAPI
 
+![WebAPI](./images/00-thumbnail.svg)
+
 この節では WebAPI について確認します。
 
 Hono は簡単に WebAPI を作成することができます。それでは Web API とは何でしょうか。

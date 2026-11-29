@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="900" height="290" fill="#ffffff"/>
+<text x="450" y="52" text-anchor="middle" font-size="32.5" fill="#0f172a" font-weight="700">ORM でデータベースを扱う</text>
+<rect x="55" y="124" width="230" height="72" rx="16" fill="#fef9c3" stroke="#f59e0b" stroke-width="3.5"/>
+<text x="170" y="167.438" text-anchor="middle" font-size="21.25" fill="#b45309" font-weight="600">Company.findAll()</text>
+<polygon points="438,117 522,117 555,160 522,203 438,203 405,160" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3.5"/>
+<text x="480" y="169.188" text-anchor="middle" font-size="26.25" fill="#6d28d9" font-weight="700">ORM</text>
+<path d="M685.0 119.2 A75.0 19.2 0 0 0 835.0 119.2 L835.0 200.8 A75.0 19.2 0 0 1 685.0 200.8 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<ellipse cx="760.0" cy="119.2" rx="75.0" ry="19.2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/>
+<text x="760" y="177.037" text-anchor="middle" font-size="21.25" fill="#475569" font-weight="600">データベース</text>
+<path d="M291.00 160.00 L399.00 160.00" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<path d="M561.00 160.00 L597.38 160.00" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M642.62 160.00 L679.00 160.00" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="620" y="165.688" text-anchor="middle" font-size="16.25" fill="#0f172a" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">SQL</text>
+<text x="450" y="268" text-anchor="middle" font-size="16.25" fill="#475569" font-weight="400">SQL を書かずにモデルで扱う</text>
+</svg>
