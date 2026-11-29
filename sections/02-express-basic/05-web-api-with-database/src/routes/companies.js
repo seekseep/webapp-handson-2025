@@ -95,7 +95,7 @@ router.post('/', async (req, res) => {
 
   db.close()
 
-  res.json({ id })
+  res.status(201).json({ id })
 })
 
 router.put('/:id', async (req, res) => {

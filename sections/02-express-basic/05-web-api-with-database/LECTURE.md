@@ -453,12 +453,13 @@ router.post('/', async (req, res) => {
 
   db.close()
 
-  res.json({ id })
+  res.status(201).json({ id })
 })
 ```
 
 - `db.run` は、結果の行を返さない SQL（`INSERT`・`UPDATE`・`DELETE`）に使います
 - コールバックを `function` で書くと、`this.lastID` で追加した行の ID を取り出せます（アロー関数では `this` が使えません）
+- `res.status(201)` で、ステータスコードを「作成できた」を表す `201 Created` にしてから JSON を返します。何も指定しないと `200 OK` です
 
 ### curl  を使ったテスト
 

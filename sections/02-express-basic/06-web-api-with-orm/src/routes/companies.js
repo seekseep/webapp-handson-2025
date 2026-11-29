@@ -25,7 +25,7 @@ router.post('/', async (req, res) => {
 
   const company = await Company.create({ name, address })
 
-  res.json({ id: company.id })
+  res.status(201).json({ id: company.id })
 })
 
 router.put('/:id', async (req, res) => {
