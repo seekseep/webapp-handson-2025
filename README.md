@@ -69,9 +69,9 @@ React のクライアントから `fetch` で Express の Web API を呼び出�
 
 各節の解説は GitHub Pages でも読めます: <https://seekseep.github.io/webapp-handson-2025/>
 
-## 過去のハンズオン
+## その他のハンズオン
 
-これまでに作ったハンズオンの一覧は [過去のハンズオン](./sections/PAST-HANDSON.md) にあります。
+これまでに作ったハンズオンの一覧は [その他のハンズオン](./sections/PAST-HANDSON.md) にあります。
 
 ---
 

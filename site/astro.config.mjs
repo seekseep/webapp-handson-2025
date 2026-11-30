@@ -193,8 +193,8 @@ export default defineConfig({
         { label: '03. クライアントと Web API の連携', items: [{ autogenerate: { directory: '03-cooperation' } }] },
         { label: '04. 顧客管理アプリの開発（フロントエンド版）', items: [{ autogenerate: { directory: '04-practice-only-frontend' } }] },
         { label: '05. 顧客管理アプリの開発（完全版）', items: [{ autogenerate: { directory: '05-practice-full-stack' } }] },
-        // 過去のハンズオンの一覧（sections/PAST-HANDSON.md）。セクションを足したら、この上に足す。
-        { label: '過去のハンズオン', link: '/past-handson/' },
+        // その他のハンズオンの一覧（sections/PAST-HANDSON.md）。セクションを足したら、この上に足す。
+        { label: 'その他のハンズオン', link: '/past-handson/' },
       ],
       editLink: {
         baseUrl: `${repoUrl}/edit/main/`,
