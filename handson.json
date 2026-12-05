@@ -1,7 +1,9 @@
 {
   "title": "Webアプリ開発の基本を学ぶハンズオン",
   "description": "React と Express を使って Web アプリ開発の基本を学ぶ",
-  "category": "web",
+  "category": "system",
+  "level": 2,
+  "audience": "JavaScript の基本を終えて、Web アプリを一通り作ってみたい人",
   "tags": [],
   "publishedAt": "2025-02-16",
   "visibility": "public",
